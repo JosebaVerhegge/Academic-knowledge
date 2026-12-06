@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "domain": "sports_sociology",
+  "status": "selected_not_imported",
+  "selection_date": "2026-12-06",
+  "note": "Catálogo de acceso abierto seleccionado a partir de páginas de revistas y repositorios. No contiene textos completos. Verificar licencia y versión antes de descargar o redistribuir. Los años corresponden al volumen salvo indicación. No es una muestra representativa de la disciplina.",
+  "articles": [
+    {
+      "id": "ramirez-2011",
+      "title": "Lineamientos para un análisis de las identidades sociodeportivas en el fútbol",
+      "year": 2011,
+      "language": "es",
+      "source_url": "https://sociologicamexico.azc.uam.mx/index.php/Sociologica/article/view/108",
+      "pdf_url": "https://www.redalyc.org/pdf/3050/305026708006.pdf",
+      "topics": [
+        "identidad",
+        "fútbol"
+      ]
+    },
+    {
+      "id": "piedra-2019",
+      "title": "La perspectiva de género en sociología del deporte en España: presente y futuro",
+      "year": 2019,
+      "language": "es",
+      "doi": "10.22325/fes/res.2019.13",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74146",
+      "pdf_url": "https://recyt.fecyt.es/index.php/res/article/download/74146/45082/236621",
+      "topics": [
+        "género",
+        "revisión"
+      ]
+    },
+    {
+      "id": "moscoso-piedra-2019",
+      "title": "El colectivo LGTBI en el deporte como objeto de investigación sociológica. Estado de la cuestión",
+      "year": 2019,
+      "language": "es",
+      "doi": "10.22325/fes/res.2019.14",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74147",
+      "pdf_url": "https://recyt.fecyt.es/index.php/res/article/download/74147/45070/236530",
+      "license": "CC BY 4.0",
+      "topics": [
+        "inclusión",
+        "discriminación"
+      ]
+    },
+    {
+      "id": "soria-2021",
+      "title": "Identidades Sociales y Realidades Geográficas en el Asociacionismo Deportivo",
+      "year": 2021,
+      "language": "es",
+      "doi": "10.46661/socioldeporte.5381",
+      "source_url": "https://www.upo.es/revistas/index.php/sociologiadeldeporte/en/article/view/5381",
+      "license": "CC BY-NC-SA 4.0",
+      "topics": [
+        "identidad",
+        "territorio"
+      ]
+    },
+    {
+      "id": "donoso-2021",
+      "title": "Los significados del deporte de competición para las mujeres deportistas",
+      "year": 2021,
+      "published_online": "2022-01-10",
+      "language": "es",
+      "doi": "10.46661/socioldeporte.6370",
+      "source_url": "https://www.upo.es/revistas/index.php/sociologiadeldeporte/es/article/view/6370",
+      "pdf_url": "https://helvia.uco.es/bitstream/handle/10396/29166/9_Alvarez_Sotomayor.pdf?isAllowed=y&sequence=1",
+      "license": "CC BY-NC-SA 4.0",
+      "topics": [
+        "género",
+        "teoría fundamentada"
+      ]
+    },
+    {
+      "id": "stendardi-2022",
+      "title": "Calcio Storico Fiorentino: construcción de la identidad y violencia",
+      "year": 2022,
+      "language": "es",
+      "doi": "10.46661/socioldeporte.6652",
+      "source_url": "https://upo.es/revistas/index.php/sociologiadeldeporte/article/view/6652",
+      "license": "CC BY-NC-SA 4.0",
+      "topics": [
+        "identidad",
+        "violencia"
+      ]
+    },
+    {
+      "id": "donoso-2023",
+      "title": "Desigualdad de género en el deporte de competición: voces y reflexiones",
+      "year": 2023,
+      "language": "es",
+      "doi": "10.47197/retos.v47.93006",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/93006",
+      "pdf_url": "https://revistaretos.org/index.php/retos/article/download/93006/70629/352039",
+      "license": "CC BY-NC-ND 4.0",
+      "topics": [
+        "género",
+        "desigualdad"
+      ]
+    },
+    {
+      "id": "ramalho-2025",
+      "title": "#futebolcallejero: las culturas sociodeportivas y las identidades juveniles urbanas",
+      "year": 2025,
+      "language": "es",
+      "doi": "10.46661/socioldeporte.11808",
+      "source_url": "https://www.upo.es/revistas/index.php/sociologiadeldeporte/es/article/view/11808",
+      "pdf_url": "https://www.upo.es/revistas/index.php/sociologiadeldeporte/article/download/11808/10258",
+      "license": "CC BY-NC-SA 4.0",
+      "topics": [
+        "fútbol",
+        "juventud",
+        "inclusión"
+      ]
+    },
+    {
+      "id": "flores-amaru-2022",
+      "title": "Influencias socioculturales que enfrenta la mujer futbolista en el departamento de Puno",
+      "year": 2022,
+      "language": "es",
+      "doi": "10.47197/retos.v43i0.89798",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/89798",
+      "pdf_url": "https://www.revistaretos.org/index.php/retos/article/download/89798/66543/313922",
+      "license": "CC BY-NC-ND 4.0",
+      "topics": [
+        "fútbol femenino",
+        "etnografía"
+      ]
+    },
+    {
+      "id": "martinez-2021",
+      "title": "La financiación del deporte de alto rendimiento femenino en la CAPV",
+      "year": 2021,
+      "language": "es",
+      "doi": "10.47197/retos.v0i39.77883",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/77883",
+      "pdf_url": "https://revistaretos.org/index.php/retos/article/download/77883/50985/266470",
+      "topics": [
+        "financiación",
+        "género"
+      ]
+    },
+    {
+      "id": "santana-2019",
+      "title": "Ocio serio e identidad social. Elementos para un análisis sociológico de la participación popular en pruebas deportivas de fondo",
+      "year": 2019,
+      "language": "es",
+      "doi": "10.25145/j.atlantid.2019.10.08",
+      "source_url": "https://www.ull.es/revistas/index.php/atlantida/article/view/1065",
+      "pdf_url": "https://www.ull.es/revistas/index.php/atlantida/es/article/download/1065/613/",
+      "topics": [
+        "identidad",
+        "ocio serio"
+      ]
+    },
+    {
+      "id": "costa-2015",
+      "title": "Dimensões socioculturais do boxe: percepção e trajetória de mulheres atletas",
+      "year": 2015,
+      "language": "pt",
+      "source_url": "https://seer.ufrgs.br/index.php/Movimento/article/view/46404",
+      "pdf_url": "https://seer.ufrgs.br/index.php/Movimento/article/download/46404/33338/0",
+      "alternate_pdf_url": "https://seer.ufrgs.br/index.php/Movimento/article/download/46404/35297/243499",
+      "topics": [
+        "género",
+        "boxeo"
+      ],
+      "note": "Versión portuguesa y versión inglesa del mismo trabajo; no contar como dos publicaciones."
+    },
+    {
+      "id": "damanik-2025",
+      "title": "Sociological Perspectives on Gender Inequality in Indonesian Sports: A Systematic Literature Review",
+      "year": 2025,
+      "language": "en",
+      "doi": "10.47197/retos.v67.114332",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/114332",
+      "license": "CC BY-NC-ND 4.0",
+      "topics": [
+        "género",
+        "revisión sistemática"
+      ]
+    }
+  ],
+  "expected_citations": [
+    {
+      "source": "donoso-2023",
+      "target": "flores-amaru-2022",
+      "basis": "DOI y título publicados en bibliografía de la revista",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/93006"
+    },
+    {
+      "source": "donoso-2023",
+      "target": "martinez-2021",
+      "basis": "DOI y título publicados en bibliografía de la revista",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/93006"
+    },
+    {
+      "source": "donoso-2023",
+      "target": "costa-2015",
+      "basis": "Título, revista, año y páginas publicados en bibliografía; revisar variantes de apellidos",
+      "source_url": "https://www.revistaretos.org/index.php/retos/article/view/93006"
+    },
+    {
+      "source": "stendardi-2022",
+      "target": "santana-2019",
+      "basis": "DOI y título publicados en bibliografía de la revista",
+      "source_url": "https://upo.es/revistas/index.php/sociologiadeldeporte/article/view/6652"
+    }
+  ],
+  "candidate_queries": [
+    "identidad colectiva",
+    "desigualdad de género",
+    "financiación deporte femenino",
+    "fútbol callejero inclusión social",
+    "gender inequality in sport",
+    "desigualdade de gênero no esporte",
+    "serious leisure and social identity"
+  ]
+}

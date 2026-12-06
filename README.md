@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.3.0 — prototipo documental, bibliográfico y de recuperación híbrida CLI.** No es todavía una aplicación web ni un asistente de IA generativa. El modelo semántico real y GROBID están pendientes de validación integral.
+**Estado: 0.4.0 — prototipo documental, bibliográfico, de recuperación híbrida y redes de citas CLI.** No es todavía una aplicación web ni un asistente de IA generativa. El modelo semántico real y GROBID están pendientes de validación integral.
 
 ## Qué funciona
 
@@ -13,10 +13,11 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Persistencia SQLite y manejo de errores por documento.
 - Extracción bibliográfica opcional mediante GROBID local o importación de TEI XML.
 - Referencias cruzadas por DOI, candidatos por título y citas con contexto y páginas cuando GROBID las proporciona.
-- Historial de extracciones y migración automática del esquema SQLite v1/v2 a v3.
+- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3 a v4.
 - Procesamiento bibliográfico por lotes, reanudable y sin repetir documentos completados.
 - Motor de indexación semántica local, búsqueda híbrida y similitud entre publicaciones (requiere modelo opcional).
 - Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
+- Revisión humana de referencias versionada, redes de citas, cocitación y acoplamiento bibliográfico interno; cobertura y distribución temporal.
 - Sin llamadas a APIs de IA de pago; la búsqueda textual funciona sin modelo.
 
 ## Instalación local
@@ -55,7 +56,7 @@ El adaptador no usa un servidor remoto, no sigue redirecciones y desactiva la co
 
 La extracción se versiona y conserva el XML original dentro de la biblioteca privada. El comando links cruza las extracciones activas, no los nombres de archivo. Estados: doi_match (DOI único coincidente), candidate (título normalizado coincidente, sin conflictos conocidos de DOI, año o apellido), ambiguous (varios candidatos) y unresolved (sin candidato). Ninguno implica verificación humana. No se asigna una página cuando no existen coordenadas válidas. Un TEI aportado manualmente queda identificado como tal; su correspondencia con el PDF debe verificarse.
 
-El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1 y 2 se ha comprobado con datos sintéticos.
+El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1, 2 y 3 se ha comprobado con datos sintéticos.
 
 ## Búsqueda semántica local (opcional)
 
@@ -99,15 +100,33 @@ Usar los mismos juicios de relevancia para cada modo, sin modificar el corpus ni
 
 Devuelve proporción de consultas con al menos un resultado pertinente, MRR@k, recuperación de páginas etiquetadas y resultados por consulta. La recuperación medida se limita a las páginas anotadas, no a la totalidad de la literatura. No subir las anotaciones privadas a GitHub.
 
+## Redes bibliométricas y revisión
+
+    ak links
+    ak review-reference ID_ORIGEN b0 accept --target ID_DESTINO --note "Referencia comprobada en el original"
+    ak review-reference ID_ORIGEN b0 reject --note "No corresponde a una publicación interna"
+    ak review-reference ID_ORIGEN b0 reset --note "Reabrir la revisión"
+    ak review-history ID_ORIGEN
+    ak graph
+    ak graph --include-doi
+
+Las decisiones se conservan como eventos y se vinculan a las versiones exactas de las extracciones de origen y destino. La aceptación queda obsoleta al cambiar la extracción del destino; no se aplica a una nueva extracción del origen. El rechazo descarta la referencia como enlace interno, no elimina el texto original. Reset devuelve la referencia a su estado automático. La confirmación humana es una declaración del investigador, no una certificación del sistema.
+
+El grafo predeterminado incluye únicamente enlaces aceptados; --include-doi agrega coincidencias DOI únicas no revisadas, con etiqueta explícita. Los candidatos por título y las ambigüedades nunca se incorporan automáticamente. Cada enlace conserva los identificadores de sus referencias y revisiones. Cocitación = dos trabajos citados por el mismo documento; acoplamiento = dos trabajos que citan el mismo documento. Los pesos cuentan documentos distintos, no menciones repetidas. Ambas métricas se limitan a enlaces internos incluidos; la literatura externa no se cuenta. Los grados de entrada y salida y las fechas describen el corpus, no la calidad de una obra. El resultado JSON se puede guardar para otras visualizaciones.
+
+## Corpus piloto
+
+[Catálogo y protocolo](evaluation/pilot/README.md): 13 publicaciones de acceso abierto y cuatro controles positivos de citación publicados. Todavía no importados: el entorno no pudo descargar los PDF. Usar una biblioteca local separada para las pruebas.
+
 ## Verificación
 
     python -m unittest discover -s tests -v
 
-23 pruebas locales superadas con PDF y TEI sintéticos y un codificador determinista de prueba, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. Se comprueban migraciones, regresiones, reanudación, separación de modelos, fragmentos, RRF y cálculo de métricas. La comunicación con GROBID se prueba mediante simulación HTTP. No se han ejecutado GROBID ni el modelo E5 real en este entorno; las pruebas sintéticas no acreditan calidad de recuperación multilingüe ni rendimiento.
+29 pruebas locales superadas con PDF y TEI sintéticos y un codificador determinista de prueba, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. Se comprueban migraciones, regresiones, reanudación, separación de modelos, fragmentos, RRF, cálculo de métricas, revisión de referencias, obsolescencia y redes bibliométricas. La comunicación con GROBID se prueba mediante simulación HTTP. No se han ejecutado GROBID ni el modelo E5 real en este entorno; las pruebas sintéticas no acreditan calidad de recuperación multilingüe ni rendimiento.
 
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR, visor gráfico ni desambiguación global de autores. El control manual de enlaces queda pendiente. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR, visor gráfico ni desambiguación global de autores. Las revisiones y redes se gestionan por CLI; faltan interfaz de revisión, grafos visuales, acoplamiento con obras externas y desambiguación de autores. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 

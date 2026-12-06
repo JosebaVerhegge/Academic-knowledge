@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .batch import bibliography_status, enrich_pending
 from .bibliography import Bibliography, MAX_TEI_BYTES
+from .bibliometrics import CitationNetwork
 from .evaluation import evaluate, load_questions
 from .grobid import extract_local
 from .ingest import discover, import_pdf
@@ -67,6 +68,16 @@ def main(argv=None):
     history = commands.add_parser("history")
     history.add_argument("document_id")
     commands.add_parser("links")
+    review = commands.add_parser("review-reference")
+    review.add_argument("document_id")
+    review.add_argument("ref_id")
+    review.add_argument("decision", choices=("accept", "reject", "reset"))
+    review.add_argument("--target")
+    review.add_argument("--note", required=True)
+    review_history = commands.add_parser("review-history")
+    review_history.add_argument("document_id")
+    graph = commands.add_parser("graph")
+    graph.add_argument("--include-doi", action="store_true", help="Include unreviewed unique DOI matches")
     index = commands.add_parser("index")
     index.add_argument("--model", type=Path, required=True)
     index.add_argument("--limit", type=int, help="Maximum pending pages to attempt")
@@ -84,7 +95,7 @@ def main(argv=None):
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 3})
+            emit({"library": str(library.root), "schema": 4})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -129,7 +140,13 @@ def main(argv=None):
         elif args.command == "history":
             emit(Bibliography(library).history(args.document_id))
         elif args.command == "links":
-            emit(Bibliography(library).links())
+            emit(CitationNetwork(library).links())
+        elif args.command == "review-reference":
+            emit(CitationNetwork(library).review(args.document_id, args.ref_id, args.decision, args.note, args.target))
+        elif args.command == "review-history":
+            emit(CitationNetwork(library).history(args.document_id))
+        elif args.command == "graph":
+            emit(CitationNetwork(library).graph(args.include_doi))
         elif args.command == "index":
             return emit_batch(semantic_index(library, args).index(args.limit))
         elif args.command == "index-status":
