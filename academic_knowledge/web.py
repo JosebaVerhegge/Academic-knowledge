@@ -49,14 +49,17 @@ def metric(label, number):
 
 
 class WebApp:
-    def __init__(self, library, bibliography, network, import_pdf, semantic=None):
+    def __init__(self, library, bibliography, network, import_pdf, semantic=None, projects=None):
         self.library, self.bibliography, self.network = library, bibliography, network
         self.import_pdf, self.semantic = import_pdf, semantic
+        self.projects = projects
         self.token = secrets.token_urlsafe(32)
         self.lock = RLock()
 
     def layout(self, title, body, active=""):
         nav = ''.join(f'<a href="{path}"' + (' aria-current="page"' if active == path else '') + f'>{label}</a>' for path, label in (("/", "Biblioteca"), ("/search", "Buscar"), ("/explore", "Explorar"), ("/analyze", "Analizar")))
+        if self.projects is not None:
+            nav += '<a href="/projects"' + (' aria-current="page"' if active == '/projects' else '') + '>Investigar</a>'
         return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · Academic Knowledge</title><style>{CSS}</style></head><body><header><div class="bar"><a class="brand" href="/">Academic Knowledge</a><nav aria-label="Navegación principal">{nav}</nav><small>Local · 0 APIs de pago</small></div></header><main><h1>{e(title)}</h1>{body}<footer>Academic Knowledge · corpus privado · prototipo de investigación</footer></main></body></html>'
 
     def document(self, doc):
@@ -85,6 +88,9 @@ class WebApp:
         if self.semantic is None:
             body += '<p class="muted">Búsqueda semántica e híbrida disponibles al iniciar con un modelo E5 local.</p>'
         if query.strip():
+            if self.projects is not None:
+                from .project_web import query_form
+                body += query_form(self, query, mode)
             if mode == "text":
                 results = self.library.search(query, 50)
             else:
@@ -122,6 +128,9 @@ class WebApp:
         if page < record["page_count"]:
             body += link(url("/document", id=doc, page=page+1), "Siguiente →")
         body += '</div><section class="panel"><h2>Texto extraído · página ' + e(page) + '</h2><p class="text">' + e(result["text"] or "No hay texto extraíble en esta página.") + '</p></section>'
+        if self.projects is not None:
+            from .project_web import document_form
+            body += document_form(self, doc, page, result["text"])
         body += '<section class="panel"><h2>Referencias bibliográficas</h2>'
         if not bib:
             body += '<p class="muted">Sin extracción bibliográfica. Ejecuta ak enrich ID en la terminal con GROBID local.</p><p><code>' + e(doc) + '</code></p>'
@@ -257,6 +266,17 @@ class Handler(BaseHTTPRequestHandler):
                     self.send(pdf, kind="application/pdf", extra=(("Content-Disposition", 'inline; filename="document.pdf"'),))
                 elif path.path in ("/explore", "/analyze"):
                     self.send(app.graph_view(path.path == "/analyze", one("doi") == "1"))
+                elif path.path in ("/projects", "/project", "/project.json", "/project.ris") and app.projects is not None:
+                    from .project_web import list_view, detail_view
+                    if path.path == "/projects":
+                        self.send(list_view(app))
+                    elif path.path == "/project":
+                        self.send(detail_view(app, int(one("id"))))
+                    elif path.path == "/project.json":
+                        import json
+                        self.send(json.dumps(app.projects.read(int(one("id"))), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="research.json"'),))
+                    else:
+                        self.send(app.projects.ris(int(one("id"))), kind="application/x-research-info-systems; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="references.ris"'),))
                 elif path.path == "/graph.json":
                     import json
                     self.send(json.dumps(app.network.graph(one("doi") == "1"), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="network.json"'),))
@@ -288,7 +308,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         app = self.server.app
         try:
-            if self.path == "/review":
+            if self.path == "/project-action" and app.projects is not None:
+                from .project_web import submit
+                if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+                    raise ValueError("Formato de formulario no permitido")
+                fields = parse_qs(self.read_body(262144).decode("utf-8"), max_num_fields=16, keep_blank_values=True)
+                if any(len(v) != 1 for v in fields.values()):
+                    raise ValueError("Campos duplicados")
+                get = lambda key: fields.get(key, [""])[0]
+                if not self.token_ok(get("csrf")):
+                    self.error(403, "Token de formulario no válido")
+                    return
+                with app.lock:
+                    project = submit(app, get)
+                self.send("", 303, extra=(("Location", url("/project", id=project)),))
+            elif self.path == "/review":
                 if self.headers.get_content_type() != "application/x-www-form-urlencoded":
                     raise ValueError("Formato de formulario no permitido")
                 fields = parse_qs(self.read_body(32768).decode("utf-8"), max_num_fields=12, keep_blank_values=True)
@@ -352,7 +386,8 @@ class Handler(BaseHTTPRequestHandler):
 def serve(library, bibliography, network, import_pdf, port=8765, semantic=None):
     if not 1 <= port <= 65535:
         raise ValueError("Puerto fuera de rango")
-    with LocalServer(WebApp(library, bibliography, network, import_pdf, semantic), port) as server:
+    from .projects import Projects
+    with LocalServer(WebApp(library, bibliography, network, import_pdf, semantic, Projects(library)), port) as server:
         print(f"Academic Knowledge: {server.origin}", flush=True)
         try:
             server.serve_forever()

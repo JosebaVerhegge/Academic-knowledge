@@ -8,6 +8,7 @@ from pathlib import Path
 from .bibliography import SCHEMA as BIBLIOGRAPHY_SCHEMA
 from .semantic import SCHEMA as SEMANTIC_SCHEMA
 from .bibliometrics import SCHEMA as REVIEW_SCHEMA
+from .projects import SCHEMA as PROJECT_SCHEMA
 
 
 SCHEMA = """
@@ -52,11 +53,11 @@ class Library:
         self.db_path = self.root / "library.sqlite3"
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4):
+            if version not in (0, 1, 2, 3, 4, 5):
                 raise RuntimeError(f"Unsupported schema version: {version}")
-            if version < 4:
-                schema = (SCHEMA if version == 0 else "") + (BIBLIOGRAPHY_SCHEMA if version < 2 else "") + (SEMANTIC_SCHEMA if version < 3 else "") + REVIEW_SCHEMA
-                db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nPRAGMA user_version=4;\nCOMMIT;")
+            if version < 5:
+                schema = (SCHEMA if version == 0 else "") + (BIBLIOGRAPHY_SCHEMA if version < 2 else "") + (SEMANTIC_SCHEMA if version < 3 else "") + (REVIEW_SCHEMA if version < 4 else "") + PROJECT_SCHEMA
+                db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nPRAGMA user_version=5;\nCOMMIT;")
 
     @contextmanager
     def connect(self):

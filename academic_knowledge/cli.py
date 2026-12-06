@@ -98,7 +98,7 @@ def main(argv=None):
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 4})
+            emit({"library": str(library.root), "schema": 5})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):

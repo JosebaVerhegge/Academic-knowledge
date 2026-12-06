@@ -99,7 +99,7 @@ class NetworkTests(unittest.TestCase):
             db.close()
         library=Library(root)
         with library.connect() as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],4)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],5)
         self.assertEqual(CitationNetwork(library).graph()['coverage']['documents'],0)
 
 

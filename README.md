@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.5.0 — primera interfaz web local sobre el motor documental, bibliográfico y semántico.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
+**Estado: 0.6.0 — entorno local de investigación con proyectos, colecciones y evidencias trazables.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
 
 ## Qué funciona
 
@@ -13,7 +13,7 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Persistencia SQLite y manejo de errores por documento.
 - Extracción bibliográfica opcional mediante GROBID local o importación de TEI XML.
 - Referencias cruzadas por DOI, candidatos por título y citas con contexto y páginas cuando GROBID las proporciona.
-- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3 a v4.
+- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3/v4 a v5.
 - Procesamiento bibliográfico por lotes, reanudable y sin repetir documentos completados.
 - Motor de indexación semántica local, búsqueda híbrida y similitud entre publicaciones (requiere modelo opcional).
 - Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
@@ -46,7 +46,7 @@ La instalación puede necesitar Internet para descargar dependencias gratuitas. 
 
 Abrir http://127.0.0.1:8765 en el navegador (usar la dirección numérica, no localhost). Para detener el servidor, Ctrl+C. Se puede seleccionar otra biblioteca con ak --library data/pilot web y otro puerto con ak web --port 8766. Si se ha instalado e indexado el modelo local, ak web --model models/multilingual-e5-small habilita los otros modos de búsqueda.
 
-La interfaz permite importar PDF uno a uno, encontrar texto por página, abrir el original con el visor PDF del navegador, revisar enlaces internos, explorar una red de hasta 30 nodos (la tabla contiene todos los enlaces) y exportar el grafo JSON. El enriquecimiento GROBID, la importación masiva y la creación del índice E5 siguen en la CLI. El módulo Investigar todavía no está disponible.
+La interfaz permite importar PDF uno a uno, encontrar texto por página, abrir el original con el visor PDF del navegador, revisar enlaces internos, explorar una red de hasta 30 nodos (la tabla contiene todos los enlaces) y exportar el grafo JSON. El enriquecimiento GROBID, la importación masiva y la creación del índice E5 siguen en la CLI. El módulo Investigar permite organizar el trabajo por proyectos.
 
 La interfaz no instala Node.js, CDN ni dependencias web adicionales. El servidor escucha exclusivamente en 127.0.0.1 y verifica Host, origen y token de formulario. No debe publicarse ni conectarse a un proxy externo: no hay autenticación multiusuario ni aislamiento de PDF hostiles. Solo procesar PDF de confianza. No ejecutar operaciones de escritura simultáneamente desde otros procesos. El PDF se comprueba por SHA-256 antes de servirlo. El acceso a la página física depende del soporte del visor del navegador.
 
@@ -67,7 +67,7 @@ El adaptador no usa un servidor remoto, no sigue redirecciones y desactiva la co
 
 La extracción se versiona y conserva el XML original dentro de la biblioteca privada. El comando links cruza las extracciones activas, no los nombres de archivo. Estados: doi_match (DOI único coincidente), candidate (título normalizado coincidente, sin conflictos conocidos de DOI, año o apellido), ambiguous (varios candidatos) y unresolved (sin candidato). Ninguno implica verificación humana. No se asigna una página cuando no existen coordenadas válidas. Un TEI aportado manualmente queda identificado como tal; su correspondencia con el PDF debe verificarse.
 
-El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1, 2 y 3 se ha comprobado con datos sintéticos.
+El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1, 2, 3 y 4 se ha comprobado con datos sintéticos.
 
 ## Búsqueda semántica local (opcional)
 
@@ -129,17 +129,23 @@ El grafo predeterminado incluye únicamente enlaces aceptados; --include-doi agr
 
 [Catálogo y protocolo](evaluation/pilot/README.md): 13 publicaciones de acceso abierto y cuatro controles positivos de citación publicados. Todavía no importados: el entorno no pudo descargar los PDF. Usar una biblioteca local separada para las pruebas.
 
+## Investigar: proyectos y evidencias
+
+En la interfaz local (ak web), abre Investigar y crea un proyecto con título, pregunta y descripción. Añade publicaciones a su colección desde el proyecto o el lector. Desde el lector puedes copiar un fragmento exacto de una página, añadir una interpretación personal y una etiqueta temática. El motor conserva el documento, página física, offsets de caracteres y huella SHA-256 del texto extraído. Rechaza citas inexistentes, duplicadas o ambiguas: amplía el contexto si un fragmento aparece varias veces. La coincidencia con el texto extraído no equivale a comprobación visual del PDF ni a validación científica. Si cambia la extracción, el fragmento original se conserva y se marca como obsoleto.
+
+Las notas son aportaciones independientes del investigador. Las consultas guardadas registran texto y modo y se pueden volver a ejecutar sobre el corpus actual; todavía no son resultados congelados ni búsquedas restringidas a la colección. Se puede exportar el proyecto completo en JSON y su colección bibliográfica en RIS. El RIS usa metadatos estructurados disponibles, sin inventar autores, años o tipos de publicación (tipo GEN); revisarlos antes de citarlos. Las exportaciones son privadas. La primera versión permite añadir registros; todavía no permite editar, eliminar ni archivar proyectos, notas o evidencias.
+
 ## Verificación
 
     python -m unittest discover -s tests -v
 
 29 pruebas locales superadas con PDF y TEI sintéticos y un codificador determinista de prueba, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. Se comprueban migraciones, regresiones, reanudación, separación de modelos, fragmentos, RRF, cálculo de métricas, revisión de referencias, obsolescencia y redes bibliométricas. La comunicación con GROBID se prueba mediante simulación HTTP. No se han ejecutado GROBID ni el modelo E5 real en este entorno; las pruebas sintéticas no acreditan calidad de recuperación multilingüe ni rendimiento.
 
-V0.5: siete pruebas HTTP adicionales con servidor local, PDF sintético y adaptadores simulados, ejecutadas satisfactoriamente; el código web y sus pruebas se verificaron por hash. Falta repetir la suite completa tras integrar los cambios en el repositorio y probar la navegación en navegador real (bloqueada por el entorno de ejecución). No se afirma una validación de extremo a extremo.
+V0.6: suite completa de 44 pruebas superada localmente (37 pruebas anteriores, incluida la integración de V0.5, y 7 nuevas). Se comprueba el flujo HTTP con biblioteca SQLite real y PDFs sintéticos, la migración v4→v5, la separación de colecciones, la trazabilidad, las evidencias obsoletas, la exportación y la protección de formularios. Se verifican los hashes de los archivos de código y pruebas antes de actualizar la rama principal. Sigue pendiente la validación visual en navegador real y la calidad sobre artículos académicos reales.
 
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan proyectos, anotaciones, acoplamiento con obras externas y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan edición y archivo de elementos de investigación, búsquedas restringidas a la colección, acoplamiento con obras externas, base de conocimiento conceptual y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 
