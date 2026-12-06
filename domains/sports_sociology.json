@@ -1,0 +1,78 @@
+{
+  "id": "sports_sociology",
+  "version": 1,
+  "status": "draft",
+  "parent": "sociology",
+  "labels": {
+    "es": "Sociología del deporte",
+    "en": "Sociology of sport",
+    "fr": "Sociologie du sport"
+  },
+  "dimensions": [
+    {
+      "id": "theory",
+      "seeds": [
+        "funcionalismo",
+        "interaccionismo simbólico",
+        "teoría crítica"
+      ]
+    },
+    {
+      "id": "concept",
+      "seeds": [
+        "habitus",
+        "capital cultural",
+        "capital social",
+        "identidad",
+        "poder"
+      ]
+    },
+    {
+      "id": "phenomenon",
+      "seeds": [
+        "desigualdad",
+        "integración",
+        "mercantilización",
+        "socialización"
+      ]
+    },
+    {
+      "id": "sport",
+      "seeds": [
+        "fútbol",
+        "rugby",
+        "tenis",
+        "pádel"
+      ]
+    },
+    {
+      "id": "actor",
+      "seeds": [
+        "deportistas",
+        "aficionados",
+        "federaciones",
+        "medios"
+      ]
+    },
+    {
+      "id": "context",
+      "seeds": [
+        "territorio",
+        "periodo histórico",
+        "género",
+        "clase social"
+      ]
+    },
+    {
+      "id": "method",
+      "seeds": [
+        "etnografía",
+        "entrevistas",
+        "encuestas",
+        "análisis documental",
+        "análisis del discurso"
+      ]
+    }
+  ],
+  "note": "Vocabulario inicial ilustrativo, no exhaustivo ni validado. No se fusionan definiciones de conceptos solo por similitud terminológica."
+}
