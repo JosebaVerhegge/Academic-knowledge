@@ -98,6 +98,21 @@ def main(argv=None):
     profile.add_argument("path", type=Path)
     profile.add_argument("--language", default="es")
     commands.add_parser("knowledge-export")
+    analytics = commands.add_parser("knowledge-analyze", help="Analyze curated knowledge in the local corpus")
+    analytics.add_argument("--project", type=int)
+    analytics.add_argument("--domain")
+    analytics.add_argument("--include-candidates", action="store_true")
+    compare = commands.add_parser("knowledge-compare")
+    compare.add_argument("left", type=int)
+    compare.add_argument("right", type=int)
+    compare.add_argument("--project", type=int)
+    compare.add_argument("--include-candidates", action="store_true")
+    mentions = commands.add_parser("knowledge-mentions", help="Find literal label or alias candidates")
+    mentions.add_argument("term", type=int)
+    mentions.add_argument("--project", type=int)
+    mentions.add_argument("--after", type=int, default=0)
+    mentions.add_argument("--page-limit", type=int, default=250)
+    mentions.add_argument("--hit-limit", type=int, default=100)
     args = parser.parse_args(argv)
     try:
         library = Library(args.library)
@@ -170,6 +185,15 @@ def main(argv=None):
         elif args.command == "knowledge-export":
             from .knowledge import Knowledge
             emit(Knowledge(library).snapshot())
+        elif args.command in ("knowledge-analyze", "knowledge-compare", "knowledge-mentions"):
+            from .analytics import KnowledgeAnalytics
+            analytics = KnowledgeAnalytics(library)
+            if args.command == "knowledge-analyze":
+                emit(analytics.summary(args.project, args.domain, args.include_candidates))
+            elif args.command == "knowledge-compare":
+                emit(analytics.compare(args.left, args.right, args.project, args.include_candidates))
+            else:
+                emit(analytics.mentions(args.term, args.project, args.after, args.page_limit, args.hit_limit))
         elif args.command == "web":
             from .web import serve
             index = semantic_index(library, args) if args.model is not None else None

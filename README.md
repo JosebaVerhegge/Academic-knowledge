@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.7.0 — prototipo de base de conocimiento académico sobre evidencias trazables.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
+**Estado: 0.8.0 — conocimiento académico y primera analítica conceptual.** Prototipo local individual, sin IA generativa. Las pruebas integradas de V0.7–0.8, el navegador real, GROBID y E5 requieren validación.
 
 ## Qué funciona
 
@@ -153,6 +153,23 @@ Exportación JSON privada desde la interfaz o con:
 
 El prototipo permite crear registros, variantes y revisiones. Todavía no permite modificar o eliminar términos y afirmaciones, agregar varias fuentes a una afirmación, extraer conocimiento automáticamente ni visualizar un grafo semántico. La comparación de argumentos se limita a un proyecto. El catálogo de términos es compartido por toda la biblioteca.
 
+## Analítica del conocimiento y menciones literales
+
+Desde Analizar → Analítica del conocimiento (o desde Conocimiento), filtrar por proyecto y disciplina. La matriz cruza términos y años de publicación; cuenta documentos distintos, afirmaciones y evidencias por separado. El denominador de publicaciones corresponde a la biblioteca o colección seleccionada, no a una estimación de la disciplina completa. Los años desconocidos se mantienen como tales. Por defecto solo se incluyen afirmaciones aceptadas con fuentes vigentes; opcionalmente se pueden incluir candidatas. Las rechazadas, obsoletas y relaciones no cuentan como afirmaciones.
+
+La coocurrencia mide publicaciones compartidas por dos términos codificados (hasta 50 términos observados, ordenados por número de publicaciones); no mide causalidad, influencia o acuerdo entre autores. El comparador muestra las afirmaciones, fragmentos y enlaces al original de dos conceptos. Permite comparar también términos de disciplinas distintas dentro de la biblioteca o de un mismo proyecto.
+
+Al seleccionar un término en la matriz se pueden buscar sus etiquetas y variantes literalmente en las páginas extraídas, sin IA. La búsqueda conserva offsets, fragmento, huella de página y candidatos; si una etiqueta corresponde a varios conceptos se muestra la ambigüedad. No escribe afirmaciones ni relaciones. Distingue acentos y utiliza coincidencias de palabras completas o frases con espacios flexibles, sin normalización semántica. Se exploran páginas por lotes de hasta 1.000, con un máximo de 500 menciones mostradas; se indica la truncación y el cursor del siguiente lote. No es una medición exhaustiva de frecuencia ni prueba de ausencia de un concepto.
+
+Comandos equivalentes, con identificadores de términos obtenidos mediante knowledge-export:
+
+    ak knowledge-analyze --domain sports_sociology
+    ak knowledge-analyze --project 1 --include-candidates
+    ak knowledge-compare 1 2 --project 1
+    ak knowledge-mentions 1 --project 1 --page-limit 100 --hit-limit 200
+
+El informe analítico se puede exportar a JSON. Los resultados incluyen información privada: no subirlos al repositorio de código. Este incremento no cambia el esquema v6 ni añade dependencias.
+
 ## Verificación
 
     python -m unittest discover -s tests -v
@@ -162,6 +179,8 @@ El prototipo permite crear registros, variantes y revisiones. Todavía no permit
 V0.6: suite completa de 44 pruebas superada localmente (37 pruebas anteriores, incluida la integración de V0.5, y 7 nuevas). Se comprueba el flujo HTTP con biblioteca SQLite real y PDFs sintéticos, la migración v4→v5, la separación de colecciones, la trazabilidad, las evidencias obsoletas, la exportación y la protección de formularios. Se verifican los hashes de los archivos de código y pruebas antes de actualizar la rama principal. Sigue pendiente la validación visual en navegador real y la calidad sobre artículos académicos reales.
 
 V0.7: ocho pruebas nuevas del motor de conocimiento ejecutadas satisfactoriamente con una base SQLite mínima y las funciones auxiliares de validación y huella reproducidas del proyecto. Se comprobó el hash del código y de las pruebas locales. Se añade una prueba HTTP de integración con Library, Projects y WebApp; esta prueba y la suite de regresión completa quedan pendientes de ejecución sobre el repositorio actualizado.
+
+V0.8: seis pruebas nuevas del motor analítico y generación HTML ejecutadas localmente junto con las ocho de V0.7 (14/14). Se utilizó SQLite con fixtures mínimos y las funciones auxiliares de validación, huella y renderizado reproducidas del código real. Se comprobaron los hashes de analytics.py, analytics_web.py y test_analytics.py. Se añade una prueba HTTP/CLI con Library y Projects reales; su ejecución, la prueba HTTP de V0.7 y la suite integrada completa siguen pendientes porque no se pudo clonar el repositorio en el entorno de ejecución. No se afirma una validación de extremo a extremo.
 
 ## Límites actuales
 

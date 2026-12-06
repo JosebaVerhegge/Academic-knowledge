@@ -47,7 +47,7 @@ def view(app, query="", project=None):
     def assertion_name(key):
         a = assertions.get(key)
         return ("#"+str(key)+" · "+a["body"][:100]) if a else "#"+str(key)
-    body = '<p class="muted">Vocabulario y conocimiento elaborado por el investigador. Una revisión no demuestra que una afirmación sea verdadera.</p><p>'+link('/explore','← Red bibliográfica')+' · '+link(url('/knowledge.json',**({"project":project} if project is not None else {})),'Exportar conocimiento JSON')+'</p>'
+    body = '<p class="muted">Vocabulario y conocimiento elaborado por el investigador. Una revisión no demuestra que una afirmación sea verdadera.</p><p>'+link('/explore','← Red bibliográfica')+' · '+link(url('/knowledge-analytics',**({'project':project} if project is not None else {})),'Analizar conocimiento')+' · '+link(url('/knowledge.json',**({"project":project} if project is not None else {})),'Exportar conocimiento JSON')+'</p>'
     if project is not None:
         body += '<p>'+link(url('/project',id=project),'Volver al proyecto')+' · '+link('/knowledge','Ver todos los proyectos')+'</p>'
     body += '<form action="/knowledge">'+(hidden("project",project) if project is not None else '')+'<label>Buscar término o variante<input name="q" value="'+e(query)+'" maxlength="200"></label><button>Buscar</button></form>'

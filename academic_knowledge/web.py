@@ -173,6 +173,8 @@ class WebApp:
         body = '<p class="muted">Solo relaciones dentro del corpus. Los grados de citación no miden calidad científica.</p><form action="' + ('/analyze' if analyze else '/explore') + '"><label><input type="checkbox" name="doi" value="1"' + (' checked' if include_doi else '') + '> Incluir coincidencias DOI únicas no revisadas</label><button>Aplicar</button></form><div class="grid">' + metric("Publicaciones", cov["documents"]) + metric("Con bibliografía", cov["enriched"]) + metric("Referencias extraídas", cov["references"]) + metric("Enlaces internos incluidos", len(graph["citation_edges"])) + '</div>'
         if self.knowledge is not None:
             body = '<p>' + link("/knowledge", "Explorar conceptos, teorías y argumentos") + '</p>' + body
+        if analyze and self.knowledge is not None:
+            body = '<p>' + link("/knowledge-analytics", "Analítica del conocimiento y comparación de conceptos") + '</p>' + body
         if analyze:
             body += '<section class="panel"><h2>Publicaciones por año</h2>' + table(["Año", "Documentos"], [(e(r["year"] if r["year"] is not None else "Desconocido"), e(r["documents"])) for r in graph["publications_by_year"]]) + '<h2>Estado de referencias</h2>' + table(["Estado", "Referencias"], [(e(STATES.get(k, k)), e(v)) for k,v in sorted(cov["reference_statuses"].items())]) + '</section>'
             for key, heading in (("cocitation", "Cocitación"), ("bibliographic_coupling", "Acoplamiento bibliográfico")):
@@ -281,6 +283,22 @@ class Handler(BaseHTTPRequestHandler):
                         self.send(json.dumps(app.projects.read(int(one("id"))), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="research.json"'),))
                     else:
                         self.send(app.projects.ris(int(one("id"))), kind="application/x-research-info-systems; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="references.ris"'),))
+                elif path.path in ("/knowledge-analytics", "/knowledge-analytics.json", "/knowledge-compare", "/knowledge-mentions") and app.knowledge is not None:
+                    from .analytics import KnowledgeAnalytics
+                    from .analytics_web import summary_view, compare_view, mentions_view
+                    project = int(one("project")) if one("project") else None
+                    candidates = one("candidates") == "1"
+                    domain = one("domain") or None
+                    if path.path == "/knowledge-analytics":
+                        self.send(summary_view(app, project, domain, candidates))
+                    elif path.path == "/knowledge-analytics.json":
+                        import json
+                        report = KnowledgeAnalytics(app.library).summary(project, domain, candidates)
+                        self.send(json.dumps(report, ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="knowledge-analytics.json"'),))
+                    elif path.path == "/knowledge-compare":
+                        self.send(compare_view(app, int(one("left")), int(one("right")), project, candidates))
+                    else:
+                        self.send(mentions_view(app, int(one("term")), project, int(one("after", "0")), int(one("page_limit", "250")), int(one("hit_limit", "100"))))
                 elif path.path in ("/knowledge", "/knowledge.json") and app.knowledge is not None:
                     project = int(one("project")) if one("project") else None
                     if path.path == "/knowledge":
