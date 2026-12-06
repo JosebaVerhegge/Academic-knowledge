@@ -60,6 +60,10 @@ def view(app, query="", project=None):
     if choices:
         body += form(app,"alias",select("term","Término",choices)+field("language","Idioma",32)+field("label","Variante o traducción")+'<button>Añadir variante</button>')
     body += '</details></section><section class="panel"><h2>Afirmaciones y relaciones</h2>'
+    project_sources = {}
+    for p in app.projects.list():
+        if project is None or p["id"]==project:
+            project_sources[p["id"]] = app.projects.read(p["id"])["evidence"]
     for a in data["assertions"]:
         if a["kind"]=="argument_relation":
             subject=assertion_name(a["left_id"])+" → "+LABELS[a["predicate"]]+" → "+assertion_name(a["right_id"])
@@ -71,6 +75,15 @@ def view(app, query="", project=None):
         if a["attribution"]:
             body += '<p>Autoría indicada por investigador: '+e(a["attribution"])+'</p>'
         body += '<blockquote class="text">'+e(a["quote"])+'</blockquote><p>'+link(url('/document',id=a["document_id"],page=a["page_number"]),a["document_title"]+' · página '+str(a["page_number"]))+' · '+link(url('/project',id=a["project_id"]),'Proyecto de origen')+'</p>'
+        for source in a["supporting_evidence"]:
+            state = "Coincide con texto extraído" if source["source_status"]=="exact_in_extracted_text" else "Fuente modificada"
+            body += '<p class="muted">Evidencia complementaria · '+e(state)+'</p><blockquote class="text">'+e(source["quote"])+'</blockquote><p>'+link(url('/document',id=source["document_id"],page=source["page_number"]),source["document_title"]+' · página '+str(source["page_number"]))+'</p>'
+            body += '<details><summary>Retirar evidencia complementaria</summary>'+form(app,"evidence_change",textarea("note","Justificación",4000)+'<button>Retirar y reabrir revisión</button>',assertion=a["id"],evidence=source["evidence_id"],operation="detach")+'</details>'
+        used = {a["evidence_id"]}|{source["evidence_id"] for source in a["supporting_evidence"]}
+        available = [(x["id"],"p. "+str(x["page_number"])+" · "+x["quote"][:100])
+                     for x in project_sources.get(a["project_id"],[]) if x["id"] not in used and x["source_status"]=="exact_in_extracted_text"]
+        if available:
+            body += '<details><summary>Añadir evidencia complementaria</summary>'+form(app,"evidence_change",select("evidence","Evidencia del mismo proyecto",available)+textarea("note","Justificación",4000)+'<button>Añadir y reabrir revisión</button>',assertion=a["id"],operation="attach")+'</details>'
         if a["review_note"]:
             body += '<p class="muted">Última revisión: '+e(a["review_note"])+'</p>'
         body += '<details><summary>Revisar afirmación</summary>'+form(app,"review",select("decision","Decisión",[("accept","Aceptar"),("reject","Descartar"),("reset","Reabrir")])+textarea("note","Justificación",4000)+'<button>Guardar revisión</button>',assertion=a["id"])+'</details></article>'
@@ -117,6 +130,8 @@ def submit(app,get):
         k.add_term_relation(int(get("term")),get("predicate"),int(get("other")),get("body"),int(get("evidence")))
     elif action=="argument_relation":
         k.add_argument_relation(int(get("left")),get("predicate"),int(get("right")),get("body"),int(get("evidence")))
+    elif action=="evidence_change":
+        k.change_evidence(int(get("assertion")),int(get("evidence")),get("operation"),get("note"))
     elif action=="review":
         k.review(int(get("assertion")),get("decision"),get("note"))
     else:

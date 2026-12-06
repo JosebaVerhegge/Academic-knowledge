@@ -6,6 +6,7 @@ import re
 import unicodedata
 
 from .projects import clean, digest
+from .support import SCHEMA as SUPPORT_SCHEMA, current_supports
 
 KINDS = {"definition", "argument", "hypothesis", "result", "critique", "method"}
 TERM_PREDICATES = {"related_to", "broader_than", "distinct_from", "applies_to"}
@@ -58,7 +59,7 @@ CREATE TABLE IF NOT EXISTS knowledge_reviews (
 CREATE INDEX IF NOT EXISTS knowledge_review_assertion ON knowledge_reviews(assertion_id,id);
 CREATE INDEX IF NOT EXISTS knowledge_assertion_term ON knowledge_assertions(term_id);
 CREATE INDEX IF NOT EXISTS knowledge_assertion_evidence ON knowledge_assertions(evidence_id);
-"""
+""" + SUPPORT_SCHEMA
 
 
 def normalized(value):
@@ -198,6 +199,34 @@ class Knowledge:
             return db.execute("""INSERT INTO knowledge_assertions(kind,term_id,object_term_id,left_id,right_id,predicate,body,attribution,evidence_id)
                 VALUES (?,?,?,?,?,?,?,?,?)""",(kind,term,other,left,right,predicate,body,attribution,evidence)).lastrowid
 
+    def change_evidence(self, assertion, evidence, action, note):
+        """Edit support by event; a changed evidence set requires a new review."""
+        if action not in ('attach','detach'):
+            raise ValueError('Invalid evidence action')
+        note = clean(note,4000)
+        with self.library.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            record = self._require(db,'knowledge_assertions',assertion)
+            if record['evidence_id']==evidence:
+                raise ValueError('Primary evidence is immutable')
+            primary = self._require(db,'research_evidence',record['evidence_id'])
+            source = self._require(db,'research_evidence',evidence)
+            if source['project_id']!=primary['project_id']:
+                raise ValueError('Supplementary evidence must belong to the same project')
+            last = db.execute('''SELECT action FROM knowledge_evidence_events
+                WHERE assertion_id=? AND evidence_id=? ORDER BY id DESC LIMIT 1''', (assertion,evidence)).fetchone()
+            active = last is not None and last[0]=='attach'
+            if (action=='attach')==active:
+                raise ValueError('Evidence is already in the requested state')
+            if action=='attach':
+                self._evidence(db,record['evidence_id'])
+                self._evidence(db,evidence)
+            event = db.execute('INSERT INTO knowledge_evidence_events(assertion_id,evidence_id,action,note) VALUES (?,?,?,?)',
+                (assertion,evidence,action,note)).lastrowid
+            db.execute('INSERT INTO knowledge_reviews(assertion_id,decision,note) VALUES (?,?,?)',
+                (assertion,'reset',f'Evidence set changed (event {event}); review required'))
+            return event
+
     @staticmethod
     def _assertions(db):
         rows = [dict(r) for r in db.execute("""SELECT a.*,e.project_id,e.document_id,e.page_number,e.quote,
@@ -208,17 +237,22 @@ class Knowledge:
             JOIN documents d ON d.id=e.document_id
             LEFT JOIN knowledge_reviews v ON v.id=(SELECT max(id) FROM knowledge_reviews WHERE assertion_id=a.id)
             ORDER BY a.id""")]
+        supports = current_supports(db)
         by_id = {}
         for r in rows:
-            current = source_current(r)
+            primary_current = source_current(r)
             r.pop("current_text")
+            r["primary_source_status"] = "exact_in_extracted_text" if primary_current else "stale_extraction"
+            r["supporting_evidence"] = supports.get(r["id"],[])
+            current = primary_current and all(s["source_status"]=="exact_in_extracted_text" for s in r["supporting_evidence"])
             r["source_status"] = "exact_in_extracted_text" if current else "stale_extraction"
             r["status"] = ("rejected" if r["decision"]=="reject" else "stale_source" if not current else
                            "reviewed" if r["decision"]=="accept" else "candidate")
             by_id[r["id"]] = r
         for r in rows:
             if r["kind"]=="argument_relation" and r["status"]=="reviewed":
-                if any(by_id[key]["status"]!="reviewed" for key in (r["left_id"],r["right_id"])):
+                if any(by_id[key]["status"]!="reviewed" or by_id[key]["review_id"]>r["review_id"]
+                       for key in (r["left_id"],r["right_id"])):
                     r["status"] = "stale_dependency"
         return rows
 
@@ -255,6 +289,7 @@ class Knowledge:
                 t["aliases"] = aliases.get(t["id"],[])
             assertions = self._assertions(db)
             history = [dict(r) for r in db.execute("SELECT * FROM knowledge_reviews ORDER BY id")]
+            support_history = [dict(r) for r in db.execute("SELECT * FROM knowledge_evidence_events ORDER BY id")]
             profiles = [dict(r) for r in db.execute("SELECT domain_id,version,sha FROM knowledge_profiles ORDER BY domain_id,version")]
         if project is not None:
             assertions = [r for r in assertions if r["project_id"]==project]
@@ -269,4 +304,5 @@ class Knowledge:
         included = {r["id"] for r in assertions}
         return {"domains":domains,"profiles":profiles,"terms":terms,"assertions":assertions,
                 "review_history":[r for r in history if r["assertion_id"] in included],
+                "evidence_history":[r for r in support_history if r["assertion_id"] in included],
                 "scope_note":"Researcher-authored statements and judgments; reviewed means human acceptance, not scientific truth. Exact quotes refer to extracted text, not a visual PDF check."}

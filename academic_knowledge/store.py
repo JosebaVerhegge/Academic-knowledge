@@ -10,6 +10,7 @@ from .semantic import SCHEMA as SEMANTIC_SCHEMA
 from .bibliometrics import SCHEMA as REVIEW_SCHEMA
 from .projects import SCHEMA as PROJECT_SCHEMA
 from .knowledge import SCHEMA as KNOWLEDGE_SCHEMA
+from .support import SCHEMA as SUPPORT_SCHEMA
 
 
 SCHEMA = """
@@ -54,11 +55,11 @@ class Library:
         self.db_path = self.root / "library.sqlite3"
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6):
+            if version not in (0, 1, 2, 3, 4, 5, 6, 7):
                 raise RuntimeError(f"Unsupported schema version: {version}")
-            if version < 6:
-                schema = (SCHEMA if version == 0 else "") + (BIBLIOGRAPHY_SCHEMA if version < 2 else "") + (SEMANTIC_SCHEMA if version < 3 else "") + (REVIEW_SCHEMA if version < 4 else "") + (PROJECT_SCHEMA if version < 5 else "") + KNOWLEDGE_SCHEMA
-                db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nPRAGMA user_version=6;\nCOMMIT;")
+            if version < 7:
+                schema = (SCHEMA if version == 0 else "") + (BIBLIOGRAPHY_SCHEMA if version < 2 else "") + (SEMANTIC_SCHEMA if version < 3 else "") + (REVIEW_SCHEMA if version < 4 else "") + (PROJECT_SCHEMA if version < 5 else "") + (KNOWLEDGE_SCHEMA if version < 6 else SUPPORT_SCHEMA)
+                db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nPRAGMA user_version=7;\nCOMMIT;")
 
     @contextmanager
     def connect(self):

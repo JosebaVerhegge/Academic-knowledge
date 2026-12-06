@@ -156,7 +156,7 @@ class SemanticTests(unittest.TestCase):
         migrated = Library(root)
         self.assertEqual(migrated.search("identidad")[0]["document_id"], self.a)
         with migrated.connect() as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 7)
         with contextlib.redirect_stdout(io.StringIO()) as output:
             status = main(["--library", str(root), "search", "identidad"])
         self.assertEqual(status, 0)

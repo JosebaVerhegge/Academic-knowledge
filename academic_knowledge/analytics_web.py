@@ -31,8 +31,8 @@ def summary_view(app, project=None, domain=None, candidates=False):
     rows=[]
     for r in report['terms']:
         t=r['term'];term_link=link(url('/knowledge-mentions',term=t['id'],**params(project)),name(t))
-        rows.append((term_link,e(r['documents']),e(r['assertions']),e(r['evidence']),*(e(y['documents']) for y in r['by_year'])))
-    body+='<section class="panel"><h2>Conceptos por año de publicación</h2><p class="muted">Cada celda cuenta documentos distintos; los años no identificados se conservan como desconocidos. Pulsa un término para buscar menciones literales.</p>'+table(['Año','Publicaciones del corpus'],[(e(y['year'] if y['year'] is not None else 'Desconocido'),e(y['documents'])) for y in years])+table(['Término','Publicaciones','Afirmaciones','Evidencias',*(str(y['year']) if y['year'] is not None else 'Desconocido' for y in years)],rows)+'</section>'
+        rows.append((term_link,e(r['documents']),e(r['assertions']),e(r['evidence']),e(r['supplementary_documents']),*(e(y['documents']) for y in r['by_year'])))
+    body+='<section class="panel"><h2>Conceptos por año de publicación</h2><p class="muted">Las publicaciones se cuentan por fuente primaria; las evidencias incluyen las complementarias. los años no identificados se conservan como desconocidos. Pulsa un término para buscar menciones literales.</p>'+table(['Año','Publicaciones del corpus'],[(e(y['year'] if y['year'] is not None else 'Desconocido'),e(y['documents'])) for y in years])+table(['Término','Publicaciones','Afirmaciones','Evidencias','Publicaciones complementarias',*(str(y['year']) if y['year'] is not None else 'Desconocido' for y in years)],rows)+'</section>'
     pairs=report['cooccurrence'];coverage=report['cooccurrence_coverage']
     body+='<section class="panel"><h2>Coocurrencia documental</h2><p class="muted">Coincidencia de conceptos codificados en una publicación, no acuerdo entre autores. Se incluyen '+e(coverage['included_terms'])+' de '+e(coverage['observed_terms'])+' términos observados; se muestran hasta 100 pares.</p>'+table(['Concepto A','Concepto B','Publicaciones compartidas','Comparar'],[(e(name(terms[r['left']])),e(name(terms[r['right']])),e(r['count']),link(url('/knowledge-compare',left=r['left'],right=r['right'],**scope),'Comparar evidencias')) for r in pairs[:100]])
     choices=[(key,name(t)) for key,t in terms.items()]
@@ -51,7 +51,10 @@ def compare_view(app,left,right,project=None,candidates=False):
         s=report[side]
         body+='<section class="panel"><h2>'+e(name(s['term']))+'</h2><p class="muted">'+e(len(s['documents']))+' publicaciones · '+e(len(s['statements']))+' afirmaciones incluidas</p>'
         for row in s['statements']:
-            body+='<article class="reference"><p class="muted">'+e(row['kind'])+' · '+e(row['status'])+'</p><p class="text">'+e(row['body'])+'</p><p>'+e(row['attribution'])+'</p><blockquote class="text">'+e(row['quote'])+'</blockquote><p>'+link(url('/document',id=row['document_id'],page=row['page_number']),row['document_title']+' · p. '+str(row['page_number']))+'</p></article>'
+            body+='<article class="reference"><p class="muted">'+e(row['kind'])+' · '+e(row['status'])+'</p><p class="text">'+e(row['body'])+'</p><p>'+e(row['attribution'])+'</p><blockquote class="text">'+e(row['quote'])+'</blockquote><p>'+link(url('/document',id=row['document_id'],page=row['page_number']),row['document_title']+' · p. '+str(row['page_number']))+'</p>'
+            for source in row['supporting_evidence']:
+                body+='<p class="muted">Evidencia complementaria</p><blockquote class="text">'+e(source['quote'])+'</blockquote><p>'+link(url('/document',id=source['document_id'],page=source['page_number']),source['document_title']+' · p. '+str(source['page_number']))+'</p>'
+            body+='</article>'
         if not s['statements']:
             body+='<p class="muted">No hay afirmaciones incluidas para este término.</p>'
         body+='</section>'

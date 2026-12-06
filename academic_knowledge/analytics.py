@@ -59,7 +59,8 @@ class KnowledgeAnalytics:
             docs_by_term[key] = docs
             by_year = Counter(corpus[doc]['year'] for doc in docs)
             stats.append({'term':term,'documents':len(docs),'assertions':len(rows),
-                'evidence':len({r['evidence_id'] for r in rows}),
+                'evidence':len({r['evidence_id'] for r in rows}|{s['evidence_id'] for r in rows for s in r['supporting_evidence']}),
+                'supplementary_documents':len({s['document_id'] for r in rows for s in r['supporting_evidence']}),
                 'by_year':[{'year':year,'documents':by_year[year]} for year in years]})
         stats.sort(key=lambda r:(-r['documents'],normalized(r['term']['label']),r['term']['id']))
         observed = [r['term']['id'] for r in stats if r['documents']]
@@ -79,7 +80,7 @@ class KnowledgeAnalytics:
             'corpus_by_year':[{'year':y,'documents':year_totals[y]} for y in years],
             'statement_statuses':dict(statuses),'terms':stats,'cooccurrence':pairs,
             'cooccurrence_coverage':{'observed_terms':len(observed),'included_terms':len(pair_terms)},
-            'note':'Counts refer to distinct documents in this corpus, not term frequency or scientific agreement. Years come from active bibliographic extraction; unknown years stay unknown. Co-occurrence uses the top 50 observed terms.'}
+            'note':'Document counts use primary sources only; evidence counts include supplementary sources. Counts do not measure term frequency or scientific agreement. Years come from active bibliographic extraction; unknown years stay unknown. Co-occurrence uses the top 50 observed terms.'}
 
     def compare(self, left, right, project=None, include_candidates=False):
         if left==right:

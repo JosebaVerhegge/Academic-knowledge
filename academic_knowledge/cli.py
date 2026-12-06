@@ -98,6 +98,18 @@ def main(argv=None):
     profile.add_argument("path", type=Path)
     profile.add_argument("--language", default="es")
     commands.add_parser("knowledge-export")
+    evidence = commands.add_parser("knowledge-evidence", help="Attach or detach supplementary evidence")
+    evidence.add_argument("assertion", type=int)
+    evidence.add_argument("evidence", type=int)
+    evidence.add_argument("operation", choices=("attach","detach"))
+    evidence.add_argument("--note", required=True)
+    proposals = commands.add_parser("knowledge-propose", help="Export unreviewed local model proposals from selected evidence")
+    proposals.add_argument("term", type=int)
+    proposals.add_argument("evidence", type=int, nargs="+")
+    proposals.add_argument("--model", required=True)
+    proposals.add_argument("--offline-confirmed", action="store_true", help="Confirm the trusted Ollama server is local-only and offline")
+    proposals.add_argument("--port", type=int, default=11434)
+    proposals.add_argument("--timeout", type=int, default=180)
     analytics = commands.add_parser("knowledge-analyze", help="Analyze curated knowledge in the local corpus")
     analytics.add_argument("--project", type=int)
     analytics.add_argument("--domain")
@@ -117,7 +129,7 @@ def main(argv=None):
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 6})
+            emit({"library": str(library.root), "schema": 7})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -185,6 +197,14 @@ def main(argv=None):
         elif args.command == "knowledge-export":
             from .knowledge import Knowledge
             emit(Knowledge(library).snapshot())
+        elif args.command == "knowledge-evidence":
+            from .knowledge import Knowledge
+            event = Knowledge(library).change_evidence(args.assertion,args.evidence,args.operation,args.note)
+            emit({"event_id":event,"status":"review_required"})
+        elif args.command == "knowledge-propose":
+            from .proposals import LocalOllama, propose
+            engine = LocalOllama(args.model,offline_confirmed=args.offline_confirmed,port=args.port,timeout=args.timeout)
+            emit(propose(library,args.term,args.evidence,engine))
         elif args.command in ("knowledge-analyze", "knowledge-compare", "knowledge-mentions"):
             from .analytics import KnowledgeAnalytics
             analytics = KnowledgeAnalytics(library)

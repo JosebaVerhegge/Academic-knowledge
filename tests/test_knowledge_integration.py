@@ -69,7 +69,7 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 self.assertEqual(data['assertions'][0]['status'],'reviewed')
                 self.assertEqual(len(data['review_history']),1)
                 with library.connect() as db:
-                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],6)
+                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],7)
             finally:
                 server.shutdown()
                 thread.join(2)

@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.8.0 — conocimiento académico y primera analítica conceptual.** Prototipo local individual, sin IA generativa. Las pruebas integradas de V0.7–0.8, el navegador real, GROBID y E5 requieren validación.
+**Estado: 0.9.0 — conocimiento académico con evidencias múltiples y generación asistida local opcional.** Prototipo de uso individual. Las pruebas integradas de V0.7–0.9, el navegador y los modelos reales requieren validación.
 
 ## Qué funciona
 
@@ -13,7 +13,7 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Persistencia SQLite y manejo de errores por documento.
 - Extracción bibliográfica opcional mediante GROBID local o importación de TEI XML.
 - Referencias cruzadas por DOI, candidatos por título y citas con contexto y páginas cuando GROBID las proporciona.
-- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3/v4/v5 a v6.
+- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3/v4/v5/v6 a v7.
 - Procesamiento bibliográfico por lotes, reanudable y sin repetir documentos completados.
 - Motor de indexación semántica local, búsqueda híbrida y similitud entre publicaciones (requiere modelo opcional).
 - Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
@@ -67,7 +67,7 @@ El adaptador no usa un servidor remoto, no sigue redirecciones y desactiva la co
 
 La extracción se versiona y conserva el XML original dentro de la biblioteca privada. El comando links cruza las extracciones activas, no los nombres de archivo. Estados: doi_match (DOI único coincidente), candidate (título normalizado coincidente, sin conflictos conocidos de DOI, año o apellido), ambiguous (varios candidatos) y unresolved (sin candidato). Ninguno implica verificación humana. No se asigna una página cuando no existen coordenadas válidas. Un TEI aportado manualmente queda identificado como tal; su correspondencia con el PDF debe verificarse.
 
-El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración hasta v5 se ha comprobado con datos sintéticos en versiones anteriores. El nuevo esquema v6 es aditivo; su integración completa está pendiente de ejecución.
+El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración hasta v5 se ha comprobado con datos sintéticos en versiones anteriores. Los esquemas v6 y v7 son aditivos; su integración completa está pendiente de ejecución.
 
 ## Búsqueda semántica local (opcional)
 
@@ -151,7 +151,7 @@ Exportación JSON privada desde la interfaz o con:
 
     ak knowledge-export
 
-El prototipo permite crear registros, variantes y revisiones. Todavía no permite modificar o eliminar términos y afirmaciones, agregar varias fuentes a una afirmación, extraer conocimiento automáticamente ni visualizar un grafo semántico. La comparación de argumentos se limita a un proyecto. El catálogo de términos es compartido por toda la biblioteca.
+El prototipo permite crear registros, variantes y revisiones. Todavía no permite modificar o eliminar términos y afirmaciones, extraer conocimiento de todo el corpus automáticamente ni visualizar un grafo semántico. La comparación de argumentos se limita a un proyecto. El catálogo de términos es compartido por toda la biblioteca.
 
 ## Analítica del conocimiento y menciones literales
 
@@ -170,6 +170,19 @@ Comandos equivalentes, con identificadores de términos obtenidos mediante knowl
 
 El informe analítico se puede exportar a JSON. Los resultados incluyen información privada: no subirlos al repositorio de código. Este incremento no cambia el esquema v6 ni añade dependencias.
 
+## Evidencias múltiples y propuestas asistidas
+
+En Conocimiento, una afirmación conserva su evidencia primaria inmutable y admite evidencias complementarias del mismo proyecto. Añadir o retirar una fuente conserva el evento y su justificación, reabre la revisión y exige fuentes vigentes para aceptar de nuevo. Si cambia un argumento previamente revisado, las relaciones dependientes necesitan una nueva revisión aunque el argumento vuelva a aceptarse. Los informes distinguen publicaciones de origen (fuentes primarias), fragmentos de evidencia totales y publicaciones complementarias; estas últimas no incrementan artificialmente la cobertura de conceptos.
+
+    ak knowledge-evidence 1 2 attach --note "Contexto adicional comprobado"
+    ak knowledge-evidence 1 2 detach --note "Fuente no pertinente"
+
+El nuevo comando knowledge-propose utiliza opcionalmente un modelo generativo local instalado en Ollama, p. ej. qwen3:4b (sujeto a validación). No instala ni descarga modelos automáticamente. No requiere cuentas ni claves de API. Consultar https://docs.ollama.com/faq y https://docs.ollama.com/api/generate. Tras descargar el modelo autorizado, configurar el servidor con OLLAMA_NO_CLOUD=1, reiniciarlo, verificar en sus registros que la nube está desactivada, bloquear el acceso saliente a Internet y mantener la escucha local. El indicador --offline-confirmed declara que el investigador comprobó esta configuración; la aplicación no puede certificar el cortafuegos de otro proceso.
+
+    ak knowledge-propose 1 2 3 --model qwen3:4b --offline-confirmed
+
+Selecciona un identificador de término y entre 1 y 8 identificadores de evidencias del mismo proyecto, con un máximo total de 8.000 bytes UTF-8 de citas. Los identificadores se obtienen del JSON de conocimiento/proyecto. La API solo se consulta por loopback, no sigue redirecciones y exige un modelo GGUF instalado con etiqueta y huella SHA-256. Se comprueba la huella antes y después de generar y se rechazan resultados incompletos, campos inesperados, citas inexistentes y fuentes modificadas. El informe JSON conserva los fragmentos, identificadores, modelo, huella de entrada y versión de instrucciones. Las propuestas no se insertan en la base: el investigador debe revisar su contenido y crear manualmente las afirmaciones pertinentes. La existencia de un identificador de evidencia no demuestra que la fuente respalde la propuesta. No se garantiza precisión, ausencia de alucinaciones ni cobertura documental. El adaptador solo se ha probado mediante HTTP simulado; la compatibilidad y velocidad de Ollama/Qwen reales están pendientes.
+
 ## Verificación
 
     python -m unittest discover -s tests -v
@@ -182,9 +195,11 @@ V0.7: ocho pruebas nuevas del motor de conocimiento ejecutadas satisfactoriament
 
 V0.8: seis pruebas nuevas del motor analítico y generación HTML ejecutadas localmente junto con las ocho de V0.7 (14/14). Se utilizó SQLite con fixtures mínimos y las funciones auxiliares de validación, huella y renderizado reproducidas del código real. Se comprobaron los hashes de analytics.py, analytics_web.py y test_analytics.py. Se añade una prueba HTTP/CLI con Library y Projects reales; su ejecución, la prueba HTTP de V0.7 y la suite integrada completa siguen pendientes porque no se pudo clonar el repositorio en el entorno de ejecución. No se afirma una validación de extremo a extremo.
 
+V0.9: 23 pruebas específicas superadas localmente (14 anteriores y 9 nuevas), utilizando fixtures SQLite y auxiliares reproducidos. Pruebas de fuentes múltiples, revisión y dependencias, métricas, validación de JSON, cambios de fuente y adaptador HTTP Ollama simulado. Los hashes de los siete archivos de núcleo/analítica/pruebas probados se comprobaron antes del commit. Se añaden migración v6 a v7, comandos CLI y formularios, con prueba HTTP de integración pendiente. No se ha ejecutado el servicio Ollama real ni la suite completa sobre la rama integrada.
+
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan edición y archivo de elementos de investigación, búsquedas restringidas a la colección, acoplamiento con obras externas, extracción automática de conocimiento, edición y visualización del conocimiento, y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan edición y archivo de elementos de investigación, búsquedas restringidas a la colección, acoplamiento con obras externas, procesamiento generativo por lotes, importación asistida de propuestas, edición y visualización del conocimiento, y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 

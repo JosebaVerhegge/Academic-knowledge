@@ -120,6 +120,17 @@ class AnalyticsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.a.mentions(self.capital,page_limit=0)
 
+    def test_supplementary_sources_are_counted_separately(self):
+        a=self.k.add_statement(self.capital,'argument','Researcher formulation',1)
+        self.k.change_evidence(a,2,'attach','Supplementary source')
+        self.k.review(a,'accept','Checked')
+        stats=next(r for r in self.a.summary(1)['terms'] if r['term']['id']==self.capital)
+        self.assertEqual((stats['documents'],stats['evidence'],stats['supplementary_documents']),(1,2,1))
+        app=SimpleNamespace(library=self.library,layout=lambda title,body,active:body)
+        html=compare_view(app,self.capital,self.identity,1)
+        self.assertIn('Evidencia complementaria',html)
+        self.assertIn('Identidad',html)
+
     def test_views_render_and_escape_research_content(self):
         a=self.k.add_statement(self.capital,'argument','<script>Unsafe</script>',1)
         self.k.review(a,'accept','Checked')
