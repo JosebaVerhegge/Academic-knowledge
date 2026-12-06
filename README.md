@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.2.0 — prototipo documental y bibliográfico CLI.** No es todavía una aplicación web ni un asistente de IA.
+**Estado: 0.3.0 — prototipo documental, bibliográfico y de recuperación híbrida CLI.** No es todavía una aplicación web ni un asistente de IA generativa. El modelo semántico real y GROBID están pendientes de validación integral.
 
 ## Qué funciona
 
@@ -13,8 +13,11 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Persistencia SQLite y manejo de errores por documento.
 - Extracción bibliográfica opcional mediante GROBID local o importación de TEI XML.
 - Referencias cruzadas por DOI, candidatos por título y citas con contexto y páginas cuando GROBID las proporciona.
-- Historial de extracciones y migración automática del esquema SQLite v1 a v2.
-- Sin llamadas a APIs externas de pago ni modelos de IA.
+- Historial de extracciones y migración automática del esquema SQLite v1/v2 a v3.
+- Procesamiento bibliográfico por lotes, reanudable y sin repetir documentos completados.
+- Motor de indexación semántica local, búsqueda híbrida y similitud entre publicaciones (requiere modelo opcional).
+- Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
+- Sin llamadas a APIs de IA de pago; la búsqueda textual funciona sin modelo.
 
 ## Instalación local
 
@@ -45,22 +48,66 @@ Instalar GROBID localmente siguiendo su [documentación oficial](https://grobid.
     ak history ID_DEL_DOCUMENTO
     ak references ID_DEL_DOCUMENTO --run 1
     ak links
+    ak bibliography-status
+    ak enrich-pending --limit 50
 
 El adaptador no usa un servidor remoto, no sigue redirecciones y desactiva la consolidación externa de GROBID de metadatos, citas y financiadores. El despliegue de GROBID debe mantenerse local y, si el corpus lo exige, sin acceso saliente a Internet.
 
 La extracción se versiona y conserva el XML original dentro de la biblioteca privada. El comando links cruza las extracciones activas, no los nombres de archivo. Estados: doi_match (DOI único coincidente), candidate (título normalizado coincidente, sin conflictos conocidos de DOI, año o apellido), ambiguous (varios candidatos) y unresolved (sin candidato). Ninguno implica verificación humana. No se asigna una página cuando no existen coordenadas válidas. Un TEI aportado manualmente queda identificado como tal; su correspondencia con el PDF debe verificarse.
 
-Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración del esquema se ha comprobado con datos sintéticos.
+El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1 y 2 se ha comprobado con datos sintéticos.
+
+## Búsqueda semántica local (opcional)
+
+Instalar la dependencia opcional:
+
+    python -m pip install -e ".[semantic]"
+
+Descargar previamente el modelo [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (licencia MIT) desde una fuente de confianza, por ejemplo con la CLI gratuita de Hugging Face:
+
+    hf download intfloat/multilingual-e5-small --local-dir models/multilingual-e5-small --include "*.json" "model.safetensors" "*.model" "*.txt"
+
+Conservar el modelo en una carpeta local independiente. La aplicación no descarga modelos: exige una carpeta explícita con módulos, pesos safetensors y tokenizador. El adaptador usa CPU, modo offline y trust_remote_code=False. Se registran las huellas SHA-256 de los archivos del modelo y las versiones de las dependencias para impedir mezclar vectores de modelos incompatibles. Cambiar de modelo o de versiones exige reindexar. La instalación y descarga iniciales requieren Internet, pero las búsquedas posteriores no.
+
+    ak index --model models/multilingual-e5-small --limit 100
+    ak index --model models/multilingual-e5-small
+    ak index-status --model models/multilingual-e5-small
+    ak search "identidad colectiva" --mode semantic --model models/multilingual-e5-small
+    ak search "capital social" --mode hybrid --model models/multilingual-e5-small
+    ak related ID_DEL_DOCUMENTO --model models/multilingual-e5-small
+
+El índice confirma cada página por separado y omite las ya procesadas para la misma huella. Los fragmentos conservan página y offsets de caracteres dentro del texto extraído. Las páginas sin texto no generan vectores. La cobertura incluye páginas sin texto procesadas; no equivale a cobertura textual. La recuperación semántica usa similitud coseno exacta por fragmento, agrupada por página; la híbrida usa fusión de rangos recíprocos (RRF, k=60), no compara puntuaciones BM25 y coseno directamente. Related usa centroides de fragmentos por documento; no indica citación ni apoyo a una afirmación. Los rankings son relativos y pueden incluir resultados poco pertinentes. Esta implementación está destinada al piloto: los vectores se recorren de forma lineal y todavía no se ha medido la escala.
+
+## Evaluación científica de recuperación
+
+Preparar un JSON privado con consultas y páginas pertinentes identificadas manualmente. Formato (sustituir el identificador de ejemplo por uno real de la biblioteca):
+
+    [
+      {
+        "query": "identidad colectiva en el fútbol",
+        "relevant_pages": [
+          {"document_id": "ID_DEL_DOCUMENTO", "page_number": 2}
+        ]
+      }
+    ]
+
+Usar los mismos juicios de relevancia para cada modo, sin modificar el corpus ni el modelo durante la comparación:
+
+    ak evaluate corpus/queries.json --k 10 --mode text
+    ak evaluate corpus/queries.json --k 10 --mode semantic --model models/multilingual-e5-small
+    ak evaluate corpus/queries.json --k 10 --mode hybrid --model models/multilingual-e5-small
+
+Devuelve proporción de consultas con al menos un resultado pertinente, MRR@k, recuperación de páginas etiquetadas y resultados por consulta. La recuperación medida se limita a las páginas anotadas, no a la totalidad de la literatura. No subir las anotaciones privadas a GitHub.
 
 ## Verificación
 
     python -m unittest discover -s tests -v
 
-14 pruebas locales superadas con PDF y TEI sintéticos, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. La comunicación con GROBID se prueba mediante simulación HTTP; todavía no se ha ejecutado contra un servicio real.
+23 pruebas locales superadas con PDF y TEI sintéticos y un codificador determinista de prueba, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. Se comprueban migraciones, regresiones, reanudación, separación de modelos, fragmentos, RRF y cálculo de métricas. La comunicación con GROBID se prueba mediante simulación HTTP. No se han ejecutado GROBID ni el modelo E5 real en este entorno; las pruebas sintéticas no acreditan calidad de recuperación multilingüe ni rendimiento.
 
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR, búsqueda semántica, visor gráfico ni desambiguación global de autores. El enriquecimiento bibliográfico se ejecuta por documento; el procesamiento por lotes y el control manual de enlaces quedan pendientes. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR, visor gráfico ni desambiguación global de autores. El control manual de enlaces queda pendiente. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 

@@ -15,7 +15,7 @@ Cinco módulos: Biblioteca, Buscar, Explorar, Analizar e Investigar. El núcleo 
 
 ## Arquitectura
 
-V0.1: Python CLI, pypdf, SQLite/FTS5, originales locales por SHA-256. El almacenamiento está separado de la importación y de la interfaz. Es una decisión de viabilidad, no la selección definitiva de base de datos. No hay servidor ni dependencia de cloud.
+V0.1–0.3: Python CLI, pypdf, SQLite/FTS5, originales locales por SHA-256, bibliografía TEI versionada e índice vectorial exacto opcional. El almacenamiento está separado de la importación y de la interfaz. Es una decisión de viabilidad, no la selección definitiva de base de datos. No hay servidor ni dependencia de cloud.
 
 Evolución prevista: GROBID para metadatos, citas y referencias; Docling/OCR como alternativas evaluadas; PostgreSQL/pgvector para búsqueda híbrida y colaboración si la escala lo justifica; FastAPI y Next.js para la aplicación web; E5 multilingüe para embeddings locales; NetworkX y Cytoscape.js para grafos; PDF.js para visualización. Qwen pequeño vía Ollama es un candidato opcional, sujeto a evaluación. No se instalará un motor de grafos separado sin una necesidad medida.
 
@@ -41,7 +41,9 @@ Objetivos piloto (no resultados medidos): >=95% de PDFs legibles procesados; >=9
 
 V0.1: núcleo CLI documental con seis pruebas sintéticas. V0.2: adaptador GROBID opcional y local, importación de TEI XML, metadatos bibliográficos, referencias y menciones de citas con contexto, historial de extracciones y enlaces candidatos entre documentos. Migración SQLite v1 a v2 comprobada. Las 14 pruebas locales son sintéticas; la interfaz HTTP de GROBID está simulada, no se ha probado el servicio real. Ninguna relación se considera validada por el mero resultado de un algoritmo.
 
-Queda pendiente el corpus real, su volumen/idiomas y la capacidad del ordenador. Siguiente incremento: enriquecimiento por lotes con reanudación, medición de GROBID sobre artículos reales y evaluación de referencias. Añadir búsqueda semántica tras construir una referencia textual medible. El grafo bibliográfico utilizará solo relaciones cuyo estado y procedencia puedan consultarse; los casos ambiguos no se promoverán automáticamente.
+V0.3: procesamiento bibliográfico por lotes reanudable; adaptador E5 local opcional, segmentación con offsets, indexación incremental por página/modelo, recuperación coseno y RRF, similitud documental y evaluación Hit@k, MRR@k y recuperación de páginas anotadas. Migraciones v1/v2 a v3. 23 pruebas locales superadas con fixtures y embeddings simulados, incluidas las 14 regresiones. No se han validado GROBID ni E5 reales, ni su escala o precisión. El cálculo de similitud es exacto y lineal en el piloto; una migración a pgvector se decidirá con mediciones.
+
+Queda pendiente el corpus real, su volumen/idiomas y la capacidad del ordenador. Prioridad de validación: instalación y ejecución de GROBID y E5 reales, 50 artículos representativos y 30 consultas anotadas; medir calidad, latencia, memoria y cobertura. Siguiente incremento de software: revisión humana versionada de referencias, grafo bibliométrico conservador, métricas de citas y exportación. El grafo bibliográfico utilizará solo relaciones cuyo estado y procedencia puedan consultarse; los casos ambiguos no se promoverán automáticamente.
 
 ## Riesgos y límites
 

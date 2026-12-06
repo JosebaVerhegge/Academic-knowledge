@@ -2,6 +2,8 @@
 /data/
 /corpus/
 /artifacts/
+/models/
+/evaluation/private/
 *.pdf
 *.PDF
 *.tei.xml

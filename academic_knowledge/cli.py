@@ -4,14 +4,36 @@ import argparse
 import json
 from pathlib import Path
 
+from .batch import bibliography_status, enrich_pending
 from .bibliography import Bibliography, MAX_TEI_BYTES
+from .evaluation import evaluate, load_questions
 from .grobid import extract_local
 from .ingest import discover, import_pdf
+from .semantic import LocalE5, SemanticIndex
 from .store import Library
 
 
 def emit(value):
     print(json.dumps(value, ensure_ascii=False))
+
+
+def emit_batch(items):
+    failed = False
+    for item in items:
+        emit(item)
+        failed |= item["status"] == "error"
+    return int(failed)
+
+
+def add_search_options(parser):
+    parser.add_argument("--mode", choices=("text", "semantic", "hybrid"), default="text")
+    parser.add_argument("--model", type=Path, help="Explicit local E5 directory")
+
+
+def semantic_index(library, args):
+    if args.model is None:
+        raise ValueError("Provide --model /path/to/local/e5")
+    return SemanticIndex(library, LocalE5(args.model))
 
 
 def main(argv=None):
@@ -25,6 +47,7 @@ def main(argv=None):
     search = commands.add_parser("search")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=20)
+    add_search_options(search)
     page = commands.add_parser("page")
     page.add_argument("document_id")
     page.add_argument("number", type=int)
@@ -33,17 +56,35 @@ def main(argv=None):
     enrich.add_argument("--tei", type=Path)
     enrich.add_argument("--port", type=int, default=8070)
     enrich.add_argument("--timeout", type=int, default=180)
+    batch = commands.add_parser("enrich-pending")
+    batch.add_argument("--port", type=int, default=8070)
+    batch.add_argument("--timeout", type=int, default=180)
+    batch.add_argument("--limit", type=int)
+    commands.add_parser("bibliography-status")
     refs = commands.add_parser("references")
     refs.add_argument("document_id")
     refs.add_argument("--run", type=int)
     history = commands.add_parser("history")
     history.add_argument("document_id")
     commands.add_parser("links")
+    index = commands.add_parser("index")
+    index.add_argument("--model", type=Path, required=True)
+    index.add_argument("--limit", type=int, help="Maximum pending pages to attempt")
+    status = commands.add_parser("index-status")
+    status.add_argument("--model", type=Path, required=True)
+    related = commands.add_parser("related")
+    related.add_argument("document_id")
+    related.add_argument("--model", type=Path, required=True)
+    related.add_argument("--limit", type=int, default=20)
+    benchmark = commands.add_parser("evaluate")
+    benchmark.add_argument("questions", type=Path)
+    benchmark.add_argument("--k", type=int, default=10)
+    add_search_options(benchmark)
     args = parser.parse_args(argv)
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 2})
+            emit({"library": str(library.root), "schema": 3})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -56,7 +97,10 @@ def main(argv=None):
         elif args.command == "list":
             emit(library.documents())
         elif args.command == "search":
-            emit(library.search(args.query, args.limit))
+            if args.mode == "text":
+                emit(library.search(args.query, args.limit))
+            else:
+                emit(semantic_index(library, args).search(args.query, args.limit, args.mode == "hybrid"))
         elif args.command == "page":
             result = library.page(args.document_id, args.number)
             if result is None:
@@ -72,6 +116,10 @@ def main(argv=None):
                 data = extract_local(library, args.document_id, args.port, args.timeout)
                 source = "local_grobid"
             emit(Bibliography(library).ingest(args.document_id, data, source))
+        elif args.command == "enrich-pending":
+            return emit_batch(enrich_pending(library, args.port, args.timeout, args.limit))
+        elif args.command == "bibliography-status":
+            emit(bibliography_status(library))
         elif args.command == "references":
             result = Bibliography(library).read(args.document_id, args.run)
             if result is None:
@@ -82,6 +130,21 @@ def main(argv=None):
             emit(Bibliography(library).history(args.document_id))
         elif args.command == "links":
             emit(Bibliography(library).links())
+        elif args.command == "index":
+            return emit_batch(semantic_index(library, args).index(args.limit))
+        elif args.command == "index-status":
+            emit(semantic_index(library, args).coverage())
+        elif args.command == "related":
+            emit(semantic_index(library, args).related(args.document_id, args.limit))
+        elif args.command == "evaluate":
+            if args.mode == "text":
+                report = evaluate(library, load_questions(args.questions), library.search, args.k)
+            else:
+                index = semantic_index(library, args)
+                report = evaluate(library, load_questions(args.questions),
+                                  lambda query, limit: index.search(query, limit, args.mode == "hybrid")["results"], args.k)
+                report["coverage"] = index.coverage()
+            emit({"mode": args.mode, **report})
     except (OSError, ValueError, RuntimeError) as exc:
         emit({"error": str(exc)})
         return 1
