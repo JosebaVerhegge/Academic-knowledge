@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.6.0 — entorno local de investigación con proyectos, colecciones y evidencias trazables.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
+**Estado: 0.7.0 — prototipo de base de conocimiento académico sobre evidencias trazables.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
 
 ## Qué funciona
 
@@ -13,7 +13,7 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Persistencia SQLite y manejo de errores por documento.
 - Extracción bibliográfica opcional mediante GROBID local o importación de TEI XML.
 - Referencias cruzadas por DOI, candidatos por título y citas con contexto y páginas cuando GROBID las proporciona.
-- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3/v4 a v5.
+- Historial de extracciones y migración automática del esquema SQLite v1/v2/v3/v4/v5 a v6.
 - Procesamiento bibliográfico por lotes, reanudable y sin repetir documentos completados.
 - Motor de indexación semántica local, búsqueda híbrida y similitud entre publicaciones (requiere modelo opcional).
 - Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
@@ -67,7 +67,7 @@ El adaptador no usa un servidor remoto, no sigue redirecciones y desactiva la co
 
 La extracción se versiona y conserva el XML original dentro de la biblioteca privada. El comando links cruza las extracciones activas, no los nombres de archivo. Estados: doi_match (DOI único coincidente), candidate (título normalizado coincidente, sin conflictos conocidos de DOI, año o apellido), ambiguous (varios candidatos) y unresolved (sin candidato). Ninguno implica verificación humana. No se asigna una página cuando no existen coordenadas válidas. Un TEI aportado manualmente queda identificado como tal; su correspondencia con el PDF debe verificarse.
 
-El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración desde esquemas 1, 2, 3 y 4 se ha comprobado con datos sintéticos.
+El comando enrich-pending selecciona solo documentos sin extracción activa y confirma cada documento por separado. Los errores se devuelven en JSON y los documentos fallidos siguen pendientes; ejecutar de nuevo para reintentar. No sustituye una extracción activa manualmente revisada. Antes de actualizar una biblioteca existente, realizar una copia de seguridad completa. La migración hasta v5 se ha comprobado con datos sintéticos en versiones anteriores. El nuevo esquema v6 es aditivo; su integración completa está pendiente de ejecución.
 
 ## Búsqueda semántica local (opcional)
 
@@ -135,6 +135,24 @@ En la interfaz local (ak web), abre Investigar y crea un proyecto con título, p
 
 Las notas son aportaciones independientes del investigador. Las consultas guardadas registran texto y modo y se pueden volver a ejecutar sobre el corpus actual; todavía no son resultados congelados ni búsquedas restringidas a la colección. Se puede exportar el proyecto completo en JSON y su colección bibliográfica en RIS. El RIS usa metadatos estructurados disponibles, sin inventar autores, años o tipos de publicación (tipo GEN); revisarlos antes de citarlos. Las exportaciones son privadas. La primera versión permite añadir registros; todavía no permite editar, eliminar ni archivar proyectos, notas o evidencias.
 
+## Conocimiento: vocabulario, afirmaciones y relaciones
+
+Importar el perfil inicial de sociología del deporte:
+
+    ak knowledge-import-profile domains/sports_sociology.json
+
+El perfil contiene 29 términos de partida, no definiciones o resultados científicos validados. Las importaciones son aditivas y registran la versión y huella del perfil; modificar un perfil requiere una versión nueva. El idioma de los términos viene indicado por seed_language; --language elige el nombre localizado de la disciplina, no traduce los términos. Se pueden incorporar otras disciplinas sin cambiar el esquema.
+
+Desde ak web, entrar en Explorar → Explorar conceptos, teorías y argumentos, o desde un proyecto en Investigar. Se pueden añadir disciplinas, términos y variantes lingüísticas explícitas. Términos de igual nombre se distinguen por disciplina, categoría, idioma y contexto: no se fusionan autores o definiciones automáticamente. La búsqueda de vocabulario localiza nombres y variantes por coincidencia normalizada de mayúsculas y espacios.
+
+Primero guardar evidencias textuales en un proyecto. Después, formular definiciones, argumentos, hipótesis, resultados, críticas o métodos con atribución opcional y un fragmento de origen obligatorio. También se pueden proponer relaciones entre términos y entre argumentos del mismo proyecto. Las relaciones científicas son interpretaciones del investigador, no inferencias automáticas. Revisar los dos argumentos antes de aceptar una relación argumentativa. Cada revisión conserva su justificación; un cambio de extracción invalida la fuente y el descarte de un argumento invalida las relaciones revisadas que dependen de él. El texto exacto de una cita se refiere a la extracción, no a una comprobación visual del PDF. Revisada significa aceptada por el investigador, no científicamente demostrada.
+
+Exportación JSON privada desde la interfaz o con:
+
+    ak knowledge-export
+
+El prototipo permite crear registros, variantes y revisiones. Todavía no permite modificar o eliminar términos y afirmaciones, agregar varias fuentes a una afirmación, extraer conocimiento automáticamente ni visualizar un grafo semántico. La comparación de argumentos se limita a un proyecto. El catálogo de términos es compartido por toda la biblioteca.
+
 ## Verificación
 
     python -m unittest discover -s tests -v
@@ -143,10 +161,12 @@ Las notas son aportaciones independientes del investigador. Las consultas guarda
 
 V0.6: suite completa de 44 pruebas superada localmente (37 pruebas anteriores, incluida la integración de V0.5, y 7 nuevas). Se comprueba el flujo HTTP con biblioteca SQLite real y PDFs sintéticos, la migración v4→v5, la separación de colecciones, la trazabilidad, las evidencias obsoletas, la exportación y la protección de formularios. Se verifican los hashes de los archivos de código y pruebas antes de actualizar la rama principal. Sigue pendiente la validación visual en navegador real y la calidad sobre artículos académicos reales.
 
+V0.7: ocho pruebas nuevas del motor de conocimiento ejecutadas satisfactoriamente con una base SQLite mínima y las funciones auxiliares de validación y huella reproducidas del proyecto. Se comprobó el hash del código y de las pruebas locales. Se añade una prueba HTTP de integración con Library, Projects y WebApp; esta prueba y la suite de regresión completa quedan pendientes de ejecución sobre el repositorio actualizado.
+
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan edición y archivo de elementos de investigación, búsquedas restringidas a la colección, acoplamiento con obras externas, base de conocimiento conceptual y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan edición y archivo de elementos de investigación, búsquedas restringidas a la colección, acoplamiento con obras externas, extracción automática de conocimiento, edición y visualización del conocimiento, y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 
-[Plan director y criterios de avance](docs/PLAN.md). El modelo disciplinar inicial es un borrador de configuración en domains/sports_sociology.json y aún no interviene en la búsqueda.
+[Plan director y criterios de avance](docs/PLAN.md). El modelo disciplinar inicial es un borrador de configuración en domains/sports_sociology.json; puede importarse al vocabulario. No interviene todavía en el ranking documental.

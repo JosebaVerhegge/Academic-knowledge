@@ -94,11 +94,15 @@ def main(argv=None):
     web = commands.add_parser("web", help="Start the private local browser interface")
     web.add_argument("--port", type=int, default=8765)
     web.add_argument("--model", type=Path, help="Optional local E5 directory")
+    profile = commands.add_parser("knowledge-import-profile", help="Import a versioned domain vocabulary")
+    profile.add_argument("path", type=Path)
+    profile.add_argument("--language", default="es")
+    commands.add_parser("knowledge-export")
     args = parser.parse_args(argv)
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 5})
+            emit({"library": str(library.root), "schema": 6})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -156,6 +160,16 @@ def main(argv=None):
             emit(semantic_index(library, args).coverage())
         elif args.command == "related":
             emit(semantic_index(library, args).related(args.document_id, args.limit))
+        elif args.command == "knowledge-import-profile":
+            from .knowledge import Knowledge
+            with args.path.open("rb") as handle:
+                raw = handle.read(1024*1024+1)
+            if len(raw) > 1024*1024:
+                raise ValueError("Profile exceeds 1 MiB")
+            emit(Knowledge(library).import_profile(json.loads(raw),args.language))
+        elif args.command == "knowledge-export":
+            from .knowledge import Knowledge
+            emit(Knowledge(library).snapshot())
         elif args.command == "web":
             from .web import serve
             index = semantic_index(library, args) if args.model is not None else None

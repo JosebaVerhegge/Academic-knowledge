@@ -24,6 +24,8 @@ def list_view(app):
 def detail_view(app, project):
     p = app.projects.read(project)
     body = '<p>' + link('/projects','← Todos los proyectos') + '</p><section class="panel"><h2>Pregunta de investigación</h2><p class="text">' + e(p['question'] or 'Sin pregunta definida') + '</p><p class="text">' + e(p['description']) + '</p><div class="actions">' + link(url('/project.json',id=project),'Exportar proyecto JSON') + ' · ' + link(url('/project.ris',id=project),'Exportar referencias RIS') + '</div><p class="muted">Las exportaciones pueden contener material privado.</p></section>'
+    if app.knowledge is not None:
+        body += '<p>' + link(url('/knowledge',project=project),'Explorar conocimiento del proyecto') + '</p>'
     docs = p['documents']
     body += '<section class="panel"><h2>Colección de artículos</h2>' + table(['Publicación','Páginas'],[(link(url('/document',id=d['id']),d['metadata'].get('title') or d['title']),e(d['page_count'])) for d in docs])
     remaining = [d for d in app.library.documents() if d['id'] not in {x['id'] for x in docs}]

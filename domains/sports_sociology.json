@@ -74,5 +74,6 @@
       ]
     }
   ],
-  "note": "Vocabulario inicial ilustrativo, no exhaustivo ni validado. No se fusionan definiciones de conceptos solo por similitud terminológica."
+  "note": "Vocabulario inicial ilustrativo, no exhaustivo ni validado. No se fusionan definiciones de conceptos solo por similitud terminológica.",
+  "seed_language": "es"
 }

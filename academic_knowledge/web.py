@@ -53,6 +53,8 @@ class WebApp:
         self.library, self.bibliography, self.network = library, bibliography, network
         self.import_pdf, self.semantic = import_pdf, semantic
         self.projects = projects
+        from .knowledge import Knowledge
+        self.knowledge = Knowledge(library) if projects is not None else None
         self.token = secrets.token_urlsafe(32)
         self.lock = RLock()
 
@@ -169,6 +171,8 @@ class WebApp:
         def doclink(key):
             return link(url("/document", id=key), nodes[key]["title"])
         body = '<p class="muted">Solo relaciones dentro del corpus. Los grados de citación no miden calidad científica.</p><form action="' + ('/analyze' if analyze else '/explore') + '"><label><input type="checkbox" name="doi" value="1"' + (' checked' if include_doi else '') + '> Incluir coincidencias DOI únicas no revisadas</label><button>Aplicar</button></form><div class="grid">' + metric("Publicaciones", cov["documents"]) + metric("Con bibliografía", cov["enriched"]) + metric("Referencias extraídas", cov["references"]) + metric("Enlaces internos incluidos", len(graph["citation_edges"])) + '</div>'
+        if self.knowledge is not None:
+            body = '<p>' + link("/knowledge", "Explorar conceptos, teorías y argumentos") + '</p>' + body
         if analyze:
             body += '<section class="panel"><h2>Publicaciones por año</h2>' + table(["Año", "Documentos"], [(e(r["year"] if r["year"] is not None else "Desconocido"), e(r["documents"])) for r in graph["publications_by_year"]]) + '<h2>Estado de referencias</h2>' + table(["Estado", "Referencias"], [(e(STATES.get(k, k)), e(v)) for k,v in sorted(cov["reference_statuses"].items())]) + '</section>'
             for key, heading in (("cocitation", "Cocitación"), ("bibliographic_coupling", "Acoplamiento bibliográfico")):
@@ -277,6 +281,14 @@ class Handler(BaseHTTPRequestHandler):
                         self.send(json.dumps(app.projects.read(int(one("id"))), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="research.json"'),))
                     else:
                         self.send(app.projects.ris(int(one("id"))), kind="application/x-research-info-systems; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="references.ris"'),))
+                elif path.path in ("/knowledge", "/knowledge.json") and app.knowledge is not None:
+                    project = int(one("project")) if one("project") else None
+                    if path.path == "/knowledge":
+                        from .knowledge_web import view
+                        self.send(view(app, one("q"), project))
+                    else:
+                        import json
+                        self.send(json.dumps(app.knowledge.snapshot(project), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="knowledge.json"'),))
                 elif path.path == "/graph.json":
                     import json
                     self.send(json.dumps(app.network.graph(one("doi") == "1"), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="network.json"'),))
@@ -308,7 +320,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         app = self.server.app
         try:
-            if self.path == "/project-action" and app.projects is not None:
+            if self.path == "/knowledge-action" and app.knowledge is not None:
+                from .knowledge_web import submit
+                if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+                    raise ValueError("Formato de formulario no permitido")
+                fields = parse_qs(self.read_body(262144).decode("utf-8"), max_num_fields=16, keep_blank_values=True)
+                if any(len(v) != 1 for v in fields.values()):
+                    raise ValueError("Campos duplicados")
+                get = lambda key: fields.get(key, [""])[0]
+                if not self.token_ok(get("csrf")):
+                    self.error(403, "Token de formulario no válido")
+                    return
+                with app.lock:
+                    submit(app,get)
+                self.send("", 303, extra=(("Location", "/knowledge"),))
+            elif self.path == "/project-action" and app.projects is not None:
                 from .project_web import submit
                 if self.headers.get_content_type() != "application/x-www-form-urlencoded":
                     raise ValueError("Formato de formulario no permitido")

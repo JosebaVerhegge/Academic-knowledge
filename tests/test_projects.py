@@ -98,7 +98,7 @@ class ProjectTests(unittest.TestCase):
             db.executescript(SCHEMA+BIBLIOGRAPHY_SCHEMA+SEMANTIC_SCHEMA+REVIEW_SCHEMA+'PRAGMA user_version=4;')
         library = Library(root)
         with library.connect() as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],5)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],6)
         self.assertEqual(Projects(library).list(),[])
 
     def test_real_http_research_workflow(self):
