@@ -15,7 +15,7 @@ Cinco módulos: Biblioteca, Buscar, Explorar, Analizar e Investigar. El núcleo 
 
 ## Arquitectura
 
-V0.1–0.4: Python CLI, pypdf, SQLite/FTS5, originales locales por SHA-256, bibliografía TEI versionada e índice vectorial exacto opcional. El almacenamiento está separado de la importación y de la interfaz. Es una decisión de viabilidad, no la selección definitiva de base de datos. No hay servidor ni dependencia de cloud.
+V0.1–0.5: Python CLI, pypdf, SQLite/FTS5, originales locales por SHA-256, bibliografía TEI versionada e índice vectorial exacto opcional. El almacenamiento está separado de la importación y de la interfaz. Es una decisión de viabilidad, no la selección definitiva de base de datos. V0.5 incorpora una interfaz HTTP/HTML/SVG local de una sola persona sin dependencias web adicionales, enlazada al núcleo Python. No hay dependencia de cloud; la arquitectura web definitiva se decidirá tras validar el piloto.
 
 Evolución prevista: GROBID para metadatos, citas y referencias; Docling/OCR como alternativas evaluadas; PostgreSQL/pgvector para búsqueda híbrida y colaboración si la escala lo justifica; FastAPI y Next.js para la aplicación web; E5 multilingüe para embeddings locales; NetworkX y Cytoscape.js para grafos; PDF.js para visualización. Qwen pequeño vía Ollama es un candidato opcional, sujeto a evaluación. No se instalará un motor de grafos separado sin una necesidad medida.
 
@@ -45,7 +45,9 @@ V0.3: procesamiento bibliográfico por lotes reanudable; adaptador E5 local opci
 
 V0.4: revisión humana de referencias con historial e invalidación al cambiar la extracción, grafo de citas conservador, grados, cocitación y acoplamiento bibliográfico internos, distribución anual y exportación JSON. 29 pruebas locales superadas (23 regresiones y 6 nuevas). [Corpus piloto](../evaluation/pilot/README.md): 13 publicaciones localizadas, cuatro citas publicadas como controles positivos. La descarga está bloqueada en el entorno; no se han importado los PDF reales.
 
-Prioridad de validación: ejecutar el piloto con GROBID y E5 reales, ampliar a 50 artículos representativos y 30 consultas anotadas, medir calidad, latencia, memoria y cobertura. Siguiente incremento de software: interfaz local mínima para biblioteca, búsqueda, lectura y revisión de referencias, seguida de proyectos y anotaciones. Mantener el grafo interno como primer alcance, incorporar obras externas y desambiguación de autores tras validar los enlaces.
+V0.5: primera interfaz web local para biblioteca, importación individual, búsqueda, lector por página, revisión de referencias, grafo navegable y analítica. Sin dependencias web adicionales. Siete pruebas HTTP nuevas con adaptadores simulados pasadas; pendiente la suite completa integrada y el navegador real (bloqueado en el entorno). La decisión de revisión incorpora versiones esperadas de origen/destino. El corpus permanece sin procesar.
+
+Prioridad de validación: ejecutar la suite integrada, comprobar el navegador, y después el piloto con GROBID y E5 reales, 50 artículos representativos y 30 consultas anotadas. Siguiente incremento de software: módulo Investigar (proyectos, colecciones, anotaciones y evidencias trazables), después exportaciones bibliográficas. Mantener el grafo interno como primer alcance, incorporar obras externas y desambiguación de autores tras validar los enlaces.
 
 ## Riesgos y límites
 

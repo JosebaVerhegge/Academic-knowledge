@@ -31,8 +31,11 @@ def _write_original(target: Path, data: bytes, digest: str):
             temp.unlink(missing_ok=True)
 
 
-def import_pdf(library: Library, source: Path):
+def import_pdf(library: Library, source: Path, *, source_name: str | None = None):
     source = Path(source)
+    name = source.name if source_name is None else source_name
+    if not name or Path(name).name != name or '/' in name or '\\' in name or any(ord(c) < 32 for c in name) or not name.lower().endswith('.pdf'):
+        raise ValueError('Invalid original PDF filename')
     if source.suffix.lower() != ".pdf":
         raise ValueError("Only PDF files are supported")
     with source.open("rb") as handle:
@@ -54,8 +57,8 @@ def import_pdf(library: Library, source: Path):
     metadata = reader.metadata
     record = {
         "id": digest,
-        "source_name": source.name,
-        "title": str((metadata.title if metadata else None) or source.stem).strip() or source.stem,
+        "source_name": name,
+        "title": str((metadata.title if metadata else None) or Path(name).stem).strip() or Path(name).stem,
         "author_text": str((metadata.author if metadata else None) or "").strip(),
         "page_count": len(pages),
         "text_pages": sum(bool(page.strip()) for page in pages),

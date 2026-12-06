@@ -219,6 +219,15 @@ class Bibliography:
                 CASE WHEN c.run_id=r.id THEN 1 ELSE 0 END AS active FROM bibliography_runs r
                 LEFT JOIN bibliography_current c ON c.document_id=r.document_id WHERE r.document_id=? ORDER BY r.id""", (document_id,))]
 
+    def active_documents(self):
+        """Return active metadata without loading all references or citation contexts."""
+        with self.library.connect() as db:
+            rows = db.execute("""SELECT c.document_id, c.run_id, d.title, r.metadata_json
+                FROM bibliography_current c JOIN bibliography_runs r ON r.id=c.run_id
+                JOIN documents d ON d.id=c.document_id ORDER BY d.title, d.id""").fetchall()
+        return [{"document_id": row["document_id"], "run_id": row["run_id"],
+                 "title": json.loads(row["metadata_json"]).get("title") or row["title"]} for row in rows]
+
     def links(self):
         """Resolve against active extractions, not against filenames or PDF metadata guesses."""
         with self.library.connect() as db:

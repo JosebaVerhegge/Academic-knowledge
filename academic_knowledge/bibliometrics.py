@@ -27,7 +27,8 @@ class CitationNetwork:
     def __init__(self, library):
         self.library = library
 
-    def review(self, document_id, ref_id, decision, note, target=None):
+    def review(self, document_id, ref_id, decision, note, target=None, *,
+               expected_source_run=None, expected_target_run=None):
         if decision not in ('accept', 'reject', 'reset') or not isinstance(note, str) or not note.strip() or len(note) > 4000:
             raise ValueError('Provide a valid decision and a note of 1–4000 characters')
         if (decision == 'accept') != (target is not None) or target == document_id:
@@ -38,12 +39,16 @@ class CitationNetwork:
                 ON r.run_id=c.run_id WHERE c.document_id=? AND r.ref_id=?''', (document_id, ref_id)).fetchone()
             if source is None:
                 raise ValueError('Reference not found in current extraction')
+            if expected_source_run is not None and source[0] != expected_source_run:
+                raise ValueError('Source extraction has changed; reload before reviewing')
             target_run = None
             if target is not None:
                 row = db.execute('SELECT run_id FROM bibliography_current WHERE document_id=?', (target,)).fetchone()
                 if row is None:
                     raise ValueError('Target needs an active bibliography extraction')
                 target_run = row[0]
+                if expected_target_run is not None and target_run != expected_target_run:
+                    raise ValueError('Target extraction has changed; reload before reviewing')
             rid = db.execute('INSERT INTO citation_reviews(source_run_id,ref_id,decision,target_run_id,note) VALUES (?,?,?,?,?)',
                              (source[0], ref_id, decision, target_run, note.strip())).lastrowid
             result = dict(db.execute('SELECT * FROM citation_reviews WHERE id=?', (rid,)).fetchone())

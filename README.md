@@ -2,7 +2,7 @@
 
 Plataforma de inteligencia académica local-first. Primera especialización: sociología del deporte. El núcleo será extensible a sociología general y otras disciplinas.
 
-**Estado: 0.4.0 — prototipo documental, bibliográfico, de recuperación híbrida y redes de citas CLI.** No es todavía una aplicación web ni un asistente de IA generativa. El modelo semántico real y GROBID están pendientes de validación integral.
+**Estado: 0.5.0 — primera interfaz web local sobre el motor documental, bibliográfico y semántico.** Prototipo de uso individual; todavía sin asistente generativo. El modelo semántico real, GROBID y la integración visual completa están pendientes de validación.
 
 ## Qué funciona
 
@@ -19,6 +19,7 @@ Plataforma de inteligencia académica local-first. Primera especialización: soc
 - Evaluación reproducible de búsqueda con relevancia anotada por investigadores.
 - Revisión humana de referencias versionada, redes de citas, cocitación y acoplamiento bibliográfico interno; cobertura y distribución temporal.
 - Sin llamadas a APIs de IA de pago; la búsqueda textual funciona sin modelo.
+- Interfaz web local: biblioteca, importación de un PDF, búsqueda, lectura, revisión de enlaces, grafo SVG y tablas bibliométricas.
 
 ## Instalación local
 
@@ -38,6 +39,16 @@ Activar el entorno virtual (Windows PowerShell: .venv\Scripts\Activate.ps1; Linu
 Los comandos devuelven JSON. Para una ubicación distinta de data/, usar ak --library /ruta/privada antes del subcomando. El número de página es la posición física del PDF (1-based), no la numeración impresa.
 
 La instalación puede necesitar Internet para descargar dependencias gratuitas. La biblioteca básica y la importación TEI no requieren red; GROBID necesita únicamente una conexión al servicio local. No subir artículos, datos extraídos ni bases de datos a GitHub. Hacer copia de seguridad de la carpeta de biblioteca completa con el proceso detenido.
+
+## Interfaz web local
+
+    ak web
+
+Abrir http://127.0.0.1:8765 en el navegador (usar la dirección numérica, no localhost). Para detener el servidor, Ctrl+C. Se puede seleccionar otra biblioteca con ak --library data/pilot web y otro puerto con ak web --port 8766. Si se ha instalado e indexado el modelo local, ak web --model models/multilingual-e5-small habilita los otros modos de búsqueda.
+
+La interfaz permite importar PDF uno a uno, encontrar texto por página, abrir el original con el visor PDF del navegador, revisar enlaces internos, explorar una red de hasta 30 nodos (la tabla contiene todos los enlaces) y exportar el grafo JSON. El enriquecimiento GROBID, la importación masiva y la creación del índice E5 siguen en la CLI. El módulo Investigar todavía no está disponible.
+
+La interfaz no instala Node.js, CDN ni dependencias web adicionales. El servidor escucha exclusivamente en 127.0.0.1 y verifica Host, origen y token de formulario. No debe publicarse ni conectarse a un proxy externo: no hay autenticación multiusuario ni aislamiento de PDF hostiles. Solo procesar PDF de confianza. No ejecutar operaciones de escritura simultáneamente desde otros procesos. El PDF se comprueba por SHA-256 antes de servirlo. El acceso a la página física depende del soporte del visor del navegador.
 
 ## Bibliografía y referencias cruzadas
 
@@ -124,9 +135,11 @@ El grafo predeterminado incluye únicamente enlaces aceptados; --include-doi agr
 
 29 pruebas locales superadas con PDF y TEI sintéticos y un codificador determinista de prueba, sin corpus privado, con Python 3.13.5, pypdf 5.9.0 y defusedxml 0.7.1. Se comprueban migraciones, regresiones, reanudación, separación de modelos, fragmentos, RRF, cálculo de métricas, revisión de referencias, obsolescencia y redes bibliométricas. La comunicación con GROBID se prueba mediante simulación HTTP. No se han ejecutado GROBID ni el modelo E5 real en este entorno; las pruebas sintéticas no acreditan calidad de recuperación multilingüe ni rendimiento.
 
+V0.5: siete pruebas HTTP adicionales con servidor local, PDF sintético y adaptadores simulados, ejecutadas satisfactoriamente; el código web y sus pruebas se verificaron por hash. Falta repetir la suite completa tras integrar los cambios en el repositorio y probar la navegación en navegador real (bloqueada por el entorno de ejecución). No se afirma una validación de extremo a extremo.
+
 ## Límites actuales
 
-Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR, visor gráfico ni desambiguación global de autores. Las revisiones y redes se gestionan por CLI; faltan interfaz de revisión, grafos visuales, acoplamiento con obras externas y desambiguación de autores. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
+Solo PDF locales de confianza de hasta 64 MiB; no se admite cifrado, OCR ni desambiguación global de autores. La interfaz usa el visor PDF del navegador, no un lector integrado avanzado. Faltan proyectos, anotaciones, acoplamiento con obras externas y validación visual. El modelo E5 y GROBID reales requieren instalación y validación. El prototipo está pensado para un investigador y operaciones locales secuenciales; no es un servidor multiusuario. Las referencias sin DOI pueden tener pocos metadatos y generar candidatos incompletos. Las páginas sin texto se registran explícitamente. No exponer la CLI ni el lector de PDF como servicio público. No se ha medido el rendimiento con artículos reales.
 
 ## Plan
 

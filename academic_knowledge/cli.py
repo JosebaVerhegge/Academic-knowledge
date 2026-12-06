@@ -91,6 +91,9 @@ def main(argv=None):
     benchmark.add_argument("questions", type=Path)
     benchmark.add_argument("--k", type=int, default=10)
     add_search_options(benchmark)
+    web = commands.add_parser("web", help="Start the private local browser interface")
+    web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--model", type=Path, help="Optional local E5 directory")
     args = parser.parse_args(argv)
     try:
         library = Library(args.library)
@@ -153,6 +156,10 @@ def main(argv=None):
             emit(semantic_index(library, args).coverage())
         elif args.command == "related":
             emit(semantic_index(library, args).related(args.document_id, args.limit))
+        elif args.command == "web":
+            from .web import serve
+            index = semantic_index(library, args) if args.model is not None else None
+            serve(library, Bibliography(library), CitationNetwork(library), import_pdf, args.port, index)
         elif args.command == "evaluate":
             if args.mode == "text":
                 report = evaluate(library, load_questions(args.questions), library.search, args.k)
