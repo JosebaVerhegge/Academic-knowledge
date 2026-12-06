@@ -4,6 +4,8 @@
 /artifacts/
 *.pdf
 *.PDF
+*.tei.xml
+*.TEI.XML
 *.sqlite
 *.sqlite3
 *.sqlite3-*

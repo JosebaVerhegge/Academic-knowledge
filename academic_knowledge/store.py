@@ -5,6 +5,8 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+from .bibliography import SCHEMA as BIBLIOGRAPHY_SCHEMA
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -48,10 +50,12 @@ class Library:
         self.db_path = self.root / "library.sqlite3"
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
+            if version not in (0, 1, 2):
                 raise RuntimeError(f"Unsupported schema version: {version}")
             if version == 0:
-                db.executescript("BEGIN;\n" + SCHEMA + "\nPRAGMA user_version=1;\nCOMMIT;")
+                db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + BIBLIOGRAPHY_SCHEMA + "\nPRAGMA user_version=2;\nCOMMIT;")
+            elif version == 1:
+                db.executescript("BEGIN IMMEDIATE;\n" + BIBLIOGRAPHY_SCHEMA + "\nPRAGMA user_version=2;\nCOMMIT;")
 
     @contextmanager
     def connect(self):

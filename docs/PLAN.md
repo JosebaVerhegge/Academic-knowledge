@@ -39,7 +39,9 @@ Objetivos piloto (no resultados medidos): >=95% de PDFs legibles procesados; >=9
 
 ## Estado y próximo trabajo
 
-V0.1 entrega un primer núcleo CLI verificable con seis pruebas sintéticas. Queda pendiente el corpus real, su volumen/idiomas y la capacidad del ordenador. Próximo incremento: contrato de extractores, evaluación pypdf/GROBID sobre artículos reales y esquema bibliográfico normalizado. Añadir búsqueda semántica tras construir una referencia textual medible.
+V0.1: núcleo CLI documental con seis pruebas sintéticas. V0.2: adaptador GROBID opcional y local, importación de TEI XML, metadatos bibliográficos, referencias y menciones de citas con contexto, historial de extracciones y enlaces candidatos entre documentos. Migración SQLite v1 a v2 comprobada. Las 14 pruebas locales son sintéticas; la interfaz HTTP de GROBID está simulada, no se ha probado el servicio real. Ninguna relación se considera validada por el mero resultado de un algoritmo.
+
+Queda pendiente el corpus real, su volumen/idiomas y la capacidad del ordenador. Siguiente incremento: enriquecimiento por lotes con reanudación, medición de GROBID sobre artículos reales y evaluación de referencias. Añadir búsqueda semántica tras construir una referencia textual medible. El grafo bibliográfico utilizará solo relaciones cuyo estado y procedencia puedan consultarse; los casos ambiguos no se promoverán automáticamente.
 
 ## Riesgos y límites
 

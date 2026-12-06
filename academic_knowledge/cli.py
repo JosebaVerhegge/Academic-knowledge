@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .bibliography import Bibliography, MAX_TEI_BYTES
+from .grobid import extract_local
 from .ingest import discover, import_pdf
 from .store import Library
 
@@ -26,11 +28,22 @@ def main(argv=None):
     page = commands.add_parser("page")
     page.add_argument("document_id")
     page.add_argument("number", type=int)
+    enrich = commands.add_parser("enrich", help="Extract bibliography with local GROBID or supplied TEI")
+    enrich.add_argument("document_id")
+    enrich.add_argument("--tei", type=Path)
+    enrich.add_argument("--port", type=int, default=8070)
+    enrich.add_argument("--timeout", type=int, default=180)
+    refs = commands.add_parser("references")
+    refs.add_argument("document_id")
+    refs.add_argument("--run", type=int)
+    history = commands.add_parser("history")
+    history.add_argument("document_id")
+    commands.add_parser("links")
     args = parser.parse_args(argv)
     try:
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 1})
+            emit({"library": str(library.root), "schema": 2})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -50,6 +63,25 @@ def main(argv=None):
                 emit({"error": "Page not found"})
                 return 1
             emit(result)
+        elif args.command == "enrich":
+            if args.tei is not None:
+                with args.tei.open("rb") as handle:
+                    data = handle.read(MAX_TEI_BYTES + 1)
+                source = "supplied_tei"
+            else:
+                data = extract_local(library, args.document_id, args.port, args.timeout)
+                source = "local_grobid"
+            emit(Bibliography(library).ingest(args.document_id, data, source))
+        elif args.command == "references":
+            result = Bibliography(library).read(args.document_id, args.run)
+            if result is None:
+                emit({"error": "No bibliography extraction for this document"})
+                return 1
+            emit(result)
+        elif args.command == "history":
+            emit(Bibliography(library).history(args.document_id))
+        elif args.command == "links":
+            emit(Bibliography(library).links())
     except (OSError, ValueError, RuntimeError) as exc:
         emit({"error": str(exc)})
         return 1

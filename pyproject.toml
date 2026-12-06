@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-knowledge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first academic research platform"
 requires-python = ">=3.11"
-dependencies = ["pypdf==5.9.0"]
+dependencies = ["pypdf==5.9.0", "defusedxml==0.7.1"]
 
 [project.scripts]
 ak = "academic_knowledge.cli:main"
