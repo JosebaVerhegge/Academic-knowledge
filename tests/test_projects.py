@@ -6,14 +6,14 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, parse_qs, urlsplit
 
 from academic_knowledge.bibliography import Bibliography, SCHEMA as BIBLIOGRAPHY_SCHEMA
 from academic_knowledge.bibliometrics import CitationNetwork, SCHEMA as REVIEW_SCHEMA
 from academic_knowledge.ingest import import_pdf
 from academic_knowledge.projects import Projects, digest
 from academic_knowledge.semantic import SCHEMA as SEMANTIC_SCHEMA
-from academic_knowledge.store import Library, SCHEMA
+from academic_knowledge.store import Library, SCHEMA, SCHEMA_VERSION
 from academic_knowledge.web import LocalServer, WebApp
 from test_bibliography import tei
 from test_library import fixture_pdf
@@ -98,7 +98,7 @@ class ProjectTests(unittest.TestCase):
             db.executescript(SCHEMA+BIBLIOGRAPHY_SCHEMA+SEMANTIC_SCHEMA+REVIEW_SCHEMA+'PRAGMA user_version=4;')
         library = Library(root)
         with library.connect() as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],7)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
         self.assertEqual(Projects(library).list(),[])
 
     def test_real_http_research_workflow(self):
@@ -122,21 +122,21 @@ class ProjectTests(unittest.TestCase):
                 conn.close()
         def post(**fields):
             return request('/project-action',{'csrf':app.token,**fields})
-        self.assertIn('Investigar',request('/')[2])
+        self.assertIn('Proyectos',request('/')[2])
         self.assertEqual(request('/project-action',{'action':'create','title':'bad','csrf':'wrong'})[0],403)
         status,headers,_ = post(action='create',title='<script>New</script>',question='Pregunta')
         self.assertEqual(status,303)
-        pid = int(headers['Location'].split('=')[1])
+        pid = int(parse_qs(urlsplit(headers['Location']).query)['id'][0])
         self.assertIn('&lt;script&gt;New&lt;/script&gt;',request('/projects')[2])
-        self.assertIn('Guardar evidencia textual',request('/document?id='+self.doc)[2])
+        self.assertIn('Guardar fragmento',request('/document?id='+self.doc)[2])
         self.assertEqual(post(action='evidence',project=pid,document=self.doc,page=1,quote='Capital social',page_sha='0'*64)[0],400)
         self.assertEqual(post(action='evidence',project=pid,document=self.doc,page=1,quote='Capital social',page_sha=digest(self.text),interpretation='<b>Nota</b>')[0],303)
         self.assertEqual(post(action='note',project=pid,body='Personal')[0],303)
         self.assertIn('Guardar consulta',request('/search?q=capital')[2])
         self.assertEqual(post(action='query',project=pid,query='capital',mode='text')[0],303)
-        page = request('/project?id='+str(pid))[2]
+        page = request('/project?id='+str(pid)+'&tab=fragments')[2]
         self.assertIn('&lt;b&gt;Nota&lt;/b&gt;',page)
-        self.assertIn('Coincide con texto extraído',page)
+        self.assertIn('Fragmentos guardados',page)
         report = json.loads(request('/project.json?id='+str(pid))[2])
         self.assertEqual(report['evidence'][0]['quote'],'Capital social')
         self.assertEqual(len(report['documents']),1)

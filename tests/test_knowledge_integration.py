@@ -12,7 +12,7 @@ from academic_knowledge.bibliography import Bibliography
 from academic_knowledge.bibliometrics import CitationNetwork
 from academic_knowledge.ingest import import_pdf
 from academic_knowledge.projects import Projects
-from academic_knowledge.store import Library
+from academic_knowledge.store import Library, SCHEMA_VERSION
 from academic_knowledge.web import LocalServer, WebApp
 from test_library import fixture_pdf
 
@@ -48,8 +48,8 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 def post(**fields):
                     return request('/knowledge-action',{'csrf':app.token,**fields})
 
-                self.assertIn('Explorar conceptos',request('/explore')[1])
-                self.assertIn('Explorar conocimiento del proyecto',request('/project?id='+str(project))[1])
+                self.assertIn('Conceptos',request('/explore')[1])
+                self.assertIn('Afirmaciones',request('/project?id='+str(project))[1])
                 self.assertEqual(request('/knowledge-action',{'csrf':'bad','action':'domain','domain':'sociology','label':'Sociology'})[0],403)
                 self.assertEqual(post(action='domain',domain='sociology',label='Sociology')[0],303)
                 self.assertEqual(post(action='term',domain='sociology',kind='concept',language='es',label='Capital social')[0],303)
@@ -57,7 +57,7 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 self.assertEqual(post(action='statement',term=term,kind='definition',body='<script>Definition</script>',evidence=evidence)[0],303)
                 assertion=app.knowledge.snapshot()['assertions'][0]['id']
                 self.assertEqual(post(action='review',assertion=assertion,decision='accept',note='Checked')[0],303)
-                status,body=request('/knowledge?project='+str(project))
+                status,body=request('/knowledge?project='+str(project)+'&section=statements')
                 self.assertEqual(status,200)
                 self.assertIn('&lt;script&gt;Definition&lt;/script&gt;',body)
                 self.assertIn('Revisada por investigador',body)
@@ -69,7 +69,7 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 self.assertEqual(data['assertions'][0]['status'],'reviewed')
                 self.assertEqual(len(data['review_history']),1)
                 with library.connect() as db:
-                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],7)
+                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
             finally:
                 server.shutdown()
                 thread.join(2)

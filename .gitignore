@@ -3,6 +3,7 @@
 /corpus/
 /artifacts/
 /models/
+/runtimes/
 /evaluation/private/
 *.pdf
 *.PDF
@@ -23,5 +24,6 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.playwright-mcp/
 build/
 dist/

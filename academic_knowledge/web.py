@@ -17,9 +17,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 MAX_PDF = 64 * 1024 * 1024
 ID = re.compile(r"[0-9a-f]{64}")
 STATES = {"reviewed": "Revisada", "doi_match": "DOI coincidente", "candidate": "Candidata", "ambiguous": "Ambigua", "unresolved": "Sin resolver", "rejected": "Rechazada", "stale_review": "Revisión obsoleta"}
-CSS = """
-:root{font:15px/1.55 system-ui,sans-serif;color:#20312e;background:#f5f7f6;--ink:#20312e;--accent:#176b60;--line:#dce4e0}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}.bar{max-width:1180px;margin:auto;padding:14px 24px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}.brand{font-weight:750;color:var(--ink);font-size:18px}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:#465953}nav a[aria-current]{color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}main{max-width:1180px;margin:auto;padding:28px 24px 60px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}p{margin:0 0 12px}.muted,small{color:#61716b}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}.metric strong{display:block;font-size:26px}form{margin:12px 0}label{display:block;font-weight:600;margin:8px 0 4px}input,select,textarea,button{font:inherit}input:not([type=file]):not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;padding:10px;border:1px solid #aebeb8;border-radius:6px;background:#fff;color:var(--ink)}button,.button{background:var(--accent);color:white;padding:9px 14px;border:0;border-radius:6px;cursor:pointer;display:inline-block;font-weight:600}button:hover,.button:hover{background:#12574e;text-decoration:none}.secondary{background:#edf3f0;color:#24564e}.secondary:hover{background:#dce9e3}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.search{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:8px;align-items:end}.search label{margin:0 0 4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:#61716b;text-transform:uppercase;letter-spacing:.04em}.hit{padding:16px 0;border-bottom:1px solid var(--line)}.hit:last-child{border:0}.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:12px;color:#465953}.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.reference{padding:15px 0;border-bottom:1px solid var(--line)}.reference details{margin-top:8px}summary{cursor:pointer;color:var(--accent)}svg{display:block;width:100%;height:auto;max-height:460px}footer{margin-top:30px;color:#61716b;font-size:12px}.notice{border-left:3px solid #aab9b2;padding:8px 12px;margin:12px 0;background:#f0f3f1}.error{border-color:#b44b40}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #176b60;outline-offset:3px}@media(max-width:640px){.bar,main{padding-left:14px;padding-right:14px}.search{grid-template-columns:1fr}h1{font-size:25px}.panel{padding:14px}}
-"""
+
 
 
 def e(value):
@@ -49,20 +47,20 @@ def metric(label, number):
 
 
 class WebApp:
-    def __init__(self, library, bibliography, network, import_pdf, semantic=None, projects=None):
+    def __init__(self, library, bibliography, network, import_pdf, semantic=None, projects=None, proposal_engine=None):
         self.library, self.bibliography, self.network = library, bibliography, network
         self.import_pdf, self.semantic = import_pdf, semantic
         self.projects = projects
+        self.proposal_engine = proposal_engine
         from .knowledge import Knowledge
         self.knowledge = Knowledge(library) if projects is not None else None
         self.token = secrets.token_urlsafe(32)
         self.lock = RLock()
 
-    def layout(self, title, body, active=""):
-        nav = ''.join(f'<a href="{path}"' + (' aria-current="page"' if active == path else '') + f'>{label}</a>' for path, label in (("/", "Biblioteca"), ("/search", "Buscar"), ("/explore", "Explorar"), ("/analyze", "Analizar")))
-        if self.projects is not None:
-            nav += '<a href="/projects"' + (' aria-current="page"' if active == '/projects' else '') + '>Investigar</a>'
-        return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · Academic Knowledge</title><style>{CSS}</style></head><body><header><div class="bar"><a class="brand" href="/">Academic Knowledge</a><nav aria-label="Navegación principal">{nav}</nav><small>Local · 0 APIs de pago</small></div></header><main><h1>{e(title)}</h1>{body}<footer>Academic Knowledge · corpus privado · prototipo de investigación</footer></main></body></html>'
+    def layout(self, title, body, active="", heading_visible=True):
+        from .interface import layout
+        return layout(self, title, body, active, heading_visible)
+
 
     def document(self, doc):
         if not ID.fullmatch(doc):
@@ -72,125 +70,32 @@ class WebApp:
             raise FileNotFoundError("Documento no encontrado")
         return record
 
-    def library_view(self):
-        docs = self.library.documents()
-        rows = [(link(url("/document", id=d["id"]), d["title"]), e(d["author_text"] or "—"), e(d["page_count"]), e(d["text_pages"])) for d in docs]
-        body = '<p class="muted">Biblioteca de investigación. Los metadatos iniciales proceden del PDF y pueden requerir corrección.</p><div class="grid">' + metric("Documentos", len(docs)) + metric("Páginas", sum(d["page_count"] for d in docs)) + metric("Páginas con texto", sum(d["text_pages"] for d in docs)) + '</div>'
-        body += '<section class="panel"><h2>Importar PDF</h2><p class="muted">Solo archivos locales de confianza, hasta 64 MiB. No se envían a terceros.</p><form action="/import" method="post" enctype="multipart/form-data">' + hidden("csrf", self.token) + '<label for="pdf">Archivo PDF</label><input id="pdf" type="file" name="pdf" accept=".pdf,application/pdf" required><div class="actions"><button>Importar documento</button></div></form></section>'
-        body += '<section class="panel"><h2>Publicaciones</h2>' + table(["Título", "Autor (PDF)", "Páginas", "Con texto"], rows, "Importa tu primer artículo para empezar.") + '</section>'
-        return self.layout("Biblioteca", body, "/")
+    def library_view(self, query="", year="", sort="recent"):
+        from .library_web import view
+        return view(self, query, year, sort)
 
-    def search_view(self, query, mode):
-        if mode not in ("text", "semantic", "hybrid") or len(query) > 2000:
-            raise ValueError("Consulta o modo no válido")
-        if mode != "text" and self.semantic is None:
-            raise ValueError("El modelo local no está configurado")
-        options = ''.join(f'<option value="{key}"' + (' selected' if mode == key else '') + (' disabled' if key != "text" and self.semantic is None else '') + f'>{label}</option>' for key, label in (("text", "Textual"), ("semantic", "Semántica"), ("hybrid", "Híbrida")))
-        body = '<p class="muted">Busca en el texto completo y abre la página original de cada resultado.</p><form class="search" action="/search"><div><label for="q">Consulta</label><input id="q" name="q" value="' + e(query) + '" placeholder="Capital social, identidad colectiva…" maxlength="2000" required></div><div><label for="mode">Modo</label><select id="mode" name="mode">' + options + '</select></div><button>Buscar</button></form>'
-        if self.semantic is None:
-            body += '<p class="muted">Búsqueda semántica e híbrida disponibles al iniciar con un modelo E5 local.</p>'
-        if query.strip():
-            if self.projects is not None:
-                from .project_web import query_form
-                body += query_form(self, query, mode)
-            if mode == "text":
-                results = self.library.search(query, 50)
-            else:
-                report = self.semantic.search(query, 50, mode == "hybrid")
-                results = report["results"]
-                c = report["coverage"]
-                body += f'<p class="notice">Cobertura del índice: {c["indexed_pages"]} de {c["total_pages"]} páginas procesadas. Las similitudes no son evidencias científicas.</p>'
-            body += f'<section class="panel"><h2>{len(results)} resultados (máximo 50)</h2>'
-            for hit in results:
-                doc, page = hit["document_id"], hit["page_number"]
-                body += '<article class="hit"><strong>' + link(url("/document", id=doc, page=page), hit["title"]) + '</strong> <span class="tag">Página ' + e(page) + '</span><p class="text">' + e(hit.get("passage") or hit.get("snippet", "")) + '</p>' + link(url("/pdf", id=doc) + f'#page={page}', "Abrir PDF original") + '</article>'
-            if not results:
-                body += '<p class="muted">Sin resultados. Prueba con menos términos o revisa la cobertura del corpus.</p>'
-            body += '</section>'
-        return self.layout("Buscar", body, "/search")
 
-    def document_view(self, doc, page, imported=""):
-        record = self.document(doc)
-        result = self.library.page(doc, page)
-        if result is None:
-            raise FileNotFoundError("Página no encontrada")
-        bib = self.bibliography.read(doc)
-        meta = bib["metadata"] if bib else {}
-        title = meta.get("title") or record["title"]
-        authors = ', '.join(a["name"] for a in meta.get("authors", [])) or record["author_text"] or "Sin autor identificado"
-        notices = {"imported": "Documento importado.", "duplicate": "El documento ya estaba en la biblioteca; no se ha duplicado.", "no_text": "Documento importado sin texto extraíble.", "partial_text": "Documento importado; algunas páginas no tienen texto extraíble."}
-        body = f'<p class="muted">{e(authors)} · {e(meta.get("year") or "Año sin verificar")} · {e(record["page_count"])} páginas</p>'
-        if imported in notices:
-            body += '<p class="notice">' + e(notices[imported]) + '</p>'
-        if meta.get("doi"):
-            body += f'<p>DOI extraído: {e(meta["doi"])}</p>'
-        body += '<div class="actions"><a class="button" href="' + e(url("/pdf", id=doc) + f'#page={page}') + '" target="_blank" rel="noopener">Abrir PDF · página ' + e(page) + '</a>'
-        if page > 1:
-            body += link(url("/document", id=doc, page=page-1), "← Anterior")
-        if page < record["page_count"]:
-            body += link(url("/document", id=doc, page=page+1), "Siguiente →")
-        body += '</div><section class="panel"><h2>Texto extraído · página ' + e(page) + '</h2><p class="text">' + e(result["text"] or "No hay texto extraíble en esta página.") + '</p></section>'
-        if self.projects is not None:
-            from .project_web import document_form
-            body += document_form(self, doc, page, result["text"])
-        body += '<section class="panel"><h2>Referencias bibliográficas</h2>'
-        if not bib:
-            body += '<p class="muted">Sin extracción bibliográfica. Ejecuta ak enrich ID en la terminal con GROBID local.</p><p><code>' + e(doc) + '</code></p>'
-        else:
-            body += f'<p class="muted">Extracción {e(bib["id"])} · {e(bib["source"])} · {len(bib["references"])} referencias</p>'
-            links = {r["ref_id"]: r for r in self.network.links() if r["source_document_id"] == doc and r["source_run_id"] == bib["id"]}
-            targets = [(other["document_id"], other["run_id"], other["title"]) for other in self.bibliography.active_documents() if other["document_id"] != doc]
-            for ref in bib["references"]:
-                ref_id = ref["ref_id"]
-                state = links.get(ref_id, {})
-                body += '<article class="reference"><strong>' + e(ref.get("title") or ref.get("raw_reference") or ref_id) + '</strong> <span class="tag">' + e(STATES.get(state.get("effective_status"), "Sin resolver")) + '</span><p class="muted">' + e(ref.get("doi") or ref.get("raw_reference") or ref.get("parsed_text")) + '</p>'
-                for target in state.get("target_document_ids", []):
-                    body += '<p>Candidato: ' + link(url("/document", id=target), next((t[2] for t in targets if t[0] == target), target)) + '</p>'
-                if state.get("human_verified"):
-                    target = state["effective_target"]
-                    body += '<p>Destino revisado: ' + link(url("/document", id=target), next((t[2] for t in targets if t[0] == target), target)) + '</p>'
-                for mention in bib["citation_mentions"]:
-                    if ref_id in mention.get("reference_ids", []):
-                        body += '<p class="text">' + e(mention.get("context") or mention.get("label")) + '</p>'
-                        for n in mention.get("pdf_pages_reported", []):
-                            body += link(url("/document", id=doc, page=n), f"Contexto · página {n}") + ' '
-                body += '<details><summary>Revisar enlace interno</summary><form action="/review" method="post">' + hidden("csrf", self.token) + hidden("document", doc) + hidden("reference", ref_id) + hidden("source_run", bib["id"]) + '<label>Destino (obligatorio al aceptar)<select name="target"><option value="">Seleccionar publicación</option>'
-                body += ''.join(f'<option value="{e(t[0]+":"+str(t[1]))}">{e(t[2])}</option>' for t in targets)
-                body += '</select></label><label>Motivo de la revisión<textarea name="note" required maxlength="4000" rows="2"></textarea></label><div class="actions"><button name="decision" value="accept">Aceptar enlace</button><button class="secondary" name="decision" value="reject">Rechazar enlace</button><button class="secondary" name="decision" value="reset">Reabrir</button></div></form></details></article>'
-            if not bib["references"]:
-                body += '<p class="muted">No se han extraído referencias.</p>'
-            history = self.network.history(doc)
-            body += '<h2>Historial de revisión</h2>' + table(["Referencia", "Decisión", "Motivo", "Fecha"], [(e(h["ref_id"]), e(h["decision"]), e(h["note"]), e(h["created_at"])) for h in history])
-        body += '</section>'
-        return self.layout(title, body, "/")
+    def search_view(self, query, mode, project=None, **filters):
+        from .library_web import search_view
+        return search_view(self, query, mode, project, **filters)
 
-    def graph_view(self, analyze, include_doi):
-        graph = self.network.graph(include_doi)
-        cov = graph["coverage"]
-        nodes = {n["document_id"]: n for n in graph["nodes"]}
-        def doclink(key):
-            return link(url("/document", id=key), nodes[key]["title"])
-        body = '<p class="muted">Solo relaciones dentro del corpus. Los grados de citación no miden calidad científica.</p><form action="' + ('/analyze' if analyze else '/explore') + '"><label><input type="checkbox" name="doi" value="1"' + (' checked' if include_doi else '') + '> Incluir coincidencias DOI únicas no revisadas</label><button>Aplicar</button></form><div class="grid">' + metric("Publicaciones", cov["documents"]) + metric("Con bibliografía", cov["enriched"]) + metric("Referencias extraídas", cov["references"]) + metric("Enlaces internos incluidos", len(graph["citation_edges"])) + '</div>'
-        if self.knowledge is not None:
-            body = '<p>' + link("/knowledge", "Explorar conceptos, teorías y argumentos") + '</p>' + body
-        if analyze and self.knowledge is not None:
-            body = '<p>' + link("/knowledge-analytics", "Analítica del conocimiento y comparación de conceptos") + '</p>' + body
-        if analyze:
-            body += '<section class="panel"><h2>Publicaciones por año</h2>' + table(["Año", "Documentos"], [(e(r["year"] if r["year"] is not None else "Desconocido"), e(r["documents"])) for r in graph["publications_by_year"]]) + '<h2>Estado de referencias</h2>' + table(["Estado", "Referencias"], [(e(STATES.get(k, k)), e(v)) for k,v in sorted(cov["reference_statuses"].items())]) + '</section>'
-            for key, heading in (("cocitation", "Cocitación"), ("bibliographic_coupling", "Acoplamiento bibliográfico")):
-                body += '<section class="panel"><h2>' + heading + '</h2>' + table(["Publicación A", "Publicación B", "Documentos compartidos"], [(doclink(r["source"]), doclink(r["target"]), e(r["weight"])) for r in graph[key]]) + '</section>'
-        else:
-            selected = sorted(nodes.values(), key=lambda n: (-n["incoming"]-n["outgoing"], n["document_id"]))[:30]
-            body += '<section class="panel"><h2>Red de citas</h2><p class="muted">Hasta 30 publicaciones, ordenadas por conexiones; la tabla contiene todos los enlaces.</p>' + graph_svg(selected, graph["citation_edges"]) + '<h2>Publicaciones</h2>' + table(["Publicación", "Recibidas", "Emitidas"], [(doclink(n["document_id"]), e(n["incoming"]), e(n["outgoing"])) for n in sorted(nodes.values(), key=lambda n: (-n["incoming"], n["title"]))]) + '<h2>Enlaces</h2>' + table(["Origen", "Destino", "Estado"], [(doclink(r["source"]), doclink(r["target"]), e(', '.join(sorted({STATES.get(x["status"], x["status"]) for x in r["evidence"]})))) for r in graph["citation_edges"]]) + '</section>'
-        body += '<p>' + link(url("/graph.json", doi=int(include_doi)), "Exportar red y métricas JSON") + '</p>'
-        return self.layout("Analizar" if analyze else "Explorar", body, "/analyze" if analyze else "/explore")
+
+    def document_view(self, doc, page, imported="", project=None, saved="", draft=None, error="", tab="read", ref_page=1, focus_start=None, focus_end=None, focus_sha=''):
+        from .reader_web import view
+        return view(self, doc, page, imported, project, saved, draft, error, tab, ref_page, focus_start, focus_end, focus_sha)
+
+
+    def graph_view(self, analyze, include_doi, kind="overview"):
+        from .analysis_web import view
+        return view(self, analyze, include_doi, kind)
+
 
 
 def graph_svg(nodes, edges):
     if not nodes:
         return '<p class="muted">Importa documentos para construir una red.</p>'
     positions = {n["document_id"]: (260+190*math.cos(2*math.pi*i/len(nodes)), 235+190*math.sin(2*math.pi*i/len(nodes))) for i,n in enumerate(nodes)}
-    parts = ['<svg viewBox="0 0 520 470" role="img" aria-label="Red dirigida de citas"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#718d83"/></marker></defs>']
+    parts = ['<svg class="graph" viewBox="0 0 520 470" role="img" aria-label="Red dirigida de citas"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#718d83"/></marker></defs>']
     for edge in edges:
         if edge["source"] in positions and edge["target"] in positions:
             x,y = positions[edge["source"]]; a,b = positions[edge["target"]]
@@ -227,15 +132,32 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+        # no-referrer makes native form POSTs send Origin: null in Chromium,
+        # which our strict origin guard correctly rejects. Keep the origin for
+        # local forms while withholding referrers from external destinations.
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         for key,value in extra:
             self.send_header(key,value)
         self.end_headers()
         self.wfile.write(data)
 
     def error(self, status, message):
-        self.send(self.server.app.layout("No se pudo completar", '<p class="notice error">' + e(message) + '</p>' + link("/", "Volver a la biblioteca")), status)
+        messages = {
+            'Unknown research project':'No se encuentra ese proyecto.',
+            'Unknown source evidence':'No se encuentra el fragmento de origen.',
+            'Source evidence is stale; capture a new fragment':'La fuente ha cambiado. Guarda un fragmento actualizado antes de continuar.',
+            'Cannot accept stale evidence':'La fuente ha cambiado. Revisa y actualiza los fragmentos antes de aceptar.',
+            'Review both argument endpoints first':'Revisa las dos afirmaciones antes de aceptar su relación.',
+            'Bibliographic version changed; reload before applying corrections':'Los datos bibliográficos han cambiado. Recarga antes de aplicar tus correcciones.',
+            'The correction does not change any metadata':'Los datos no han cambiado. Modifica un campo antes de guardar.',
+            'Invalid DOI':'El DOI no tiene un formato válido.',
+        }
+        message = messages.get(message, message)
+        match = re.fullmatch(r'Provide text of at most (\d+) characters', message)
+        if match:
+            message = 'Revisa los campos obligatorios y el límite de ' + match[1] + ' caracteres.'
+        self.send(self.server.app.layout("No se pudo completar", '<p class="notice error" role="alert">' + e(message) + '</p><div class="actions"><button class="secondary" type="button" data-history-back>Volver e intentarlo de nuevo</button>' + link("/", "Ir a la biblioteca") + '</div>'), status)
 
     def guard(self):
         if self.headers.get_all("Host") != [self.server.origin.removeprefix("http://")] or self.headers.get("Sec-Fetch-Site") == "cross-site":
@@ -257,11 +179,72 @@ class Handler(BaseHTTPRequestHandler):
             one = lambda key, default="": params.get(key, [default])[0]
             with app.lock:
                 if path.path == "/":
-                    self.send(app.library_view())
+                    self.send(app.library_view(one('filter'), one('year'), one('sort', 'recent')))
+                elif path.path == "/reader.js":
+                    from .reader_ui import READER_JS
+                    self.send(READER_JS, kind="text/javascript; charset=utf-8")
+                elif path.path == '/connections.js':
+                    from .connection_ui import CONNECTION_JS
+                    self.send(CONNECTION_JS,kind='text/javascript; charset=utf-8')
+                elif path.path == '/report.js':
+                    from .report_web import PRINT_JS
+                    self.send(PRINT_JS, kind='text/javascript; charset=utf-8')
+                elif path.path == '/knowledge-map.js':
+                    from .map_ui import MAP_JS
+                    self.send(MAP_JS, kind='text/javascript; charset=utf-8')
+                elif path.path in ('/knowledge-map','/knowledge-map.json','/knowledge-map.svg') and app.knowledge is not None:
+                    from .knowledge_map import build_map
+                    from .knowledge_map_web import view, graph_svg as knowledge_svg
+                    if one('candidates','0') not in ('0','1'):
+                        raise ValueError('Filtro de revisión no válido')
+                    data = build_map(app.library, project=int(one('project')) if one('project') else None,
+                        term=int(one('term')) if one('term') else None, mode=one('mode','concepts'), candidates=one('candidates')=='1')
+                    if path.path.endswith('.json'):
+                        import json
+                        self.send(json.dumps(data,ensure_ascii=False),kind='application/json; charset=utf-8',extra=(('Content-Disposition','attachment; filename="knowledge-map.json"'),))
+                    elif path.path.endswith('.svg'):
+                        self.send(knowledge_svg(data,download=True),kind='image/svg+xml; charset=utf-8',extra=(('Content-Disposition','attachment; filename="knowledge-map.svg"'),))
+                    else:
+                        self.send(view(app,data,detail=int(one('detail')) if one('detail') else None,page=int(one('page','1'))))
+                elif path.path in ('/project-report', '/project-report.html', '/project-report.json') and app.projects is not None:
+                    from .reports import build_report
+                    from .report_web import render
+                    report = build_report(app.library, int(one('project')))
+                    if path.path == '/project-report.json':
+                        import json
+                        self.send(json.dumps(report, ensure_ascii=False), kind='application/json; charset=utf-8', extra=(('Content-Disposition', 'attachment; filename="project-report.json"'),))
+                    else:
+                        download = path.path.endswith('.html')
+                        extra = (('Content-Disposition', 'attachment; filename="project-report.html"'),) if download else ()
+                        self.send(render(report, origin=self.server.origin, download=download), extra=extra)
                 elif path.path == "/search":
-                    self.send(app.search_view(one("q"), one("mode", "text")))
+                    from .search_filters import FILTER_FIELDS
+                    self.send(app.search_view(one("q"), one("mode", "text"), int(one('project')) if one('project') else None,
+                                             **{key: one(key) for key in FILTER_FIELDS}))
+                elif path.path == '/quality':
+                    from .quality_web import view
+                    self.send(view(app, one('id')))
+                elif path.path in ('/proposals', '/proposals.json') and app.projects is not None:
+                    if path.path == '/proposals':
+                        from .proposal_web import view
+                        self.send(view(app, int(one('project'))))
+                    else:
+                        import json
+                        from .proposal_queue import ProposalQueue
+                        report = ProposalQueue(app.library).list(int(one('project')))
+                        self.send(json.dumps(report, ensure_ascii=False), kind='application/json; charset=utf-8', extra=(('Content-Disposition', 'attachment; filename="proposals.json"'),))
+                elif path.path == '/settings':
+                    from .settings_web import view
+                    self.send(view(app))
                 elif path.path == "/document":
-                    self.send(app.document_view(one("id"), int(one("page", "1")), one("imported")))
+                    self.send(app.document_view(one("id"), int(one("page", "1")), one("imported"), int(one("project")) if one("project") else None, one("saved"), tab=one('tab', 'read'), ref_page=int(one('ref_page', '1')),focus_start=int(one('focus_start')) if one('focus_start') else None,focus_end=int(one('focus_end')) if one('focus_end') else None,focus_sha=one('focus_sha')))
+                elif path.path == '/study-template.json':
+                    import json
+                    from .studies import template
+                    doc = one('id')
+                    app.document(doc)
+                    self.send(json.dumps(template(doc), ensure_ascii=False, indent=2), kind='application/json; charset=utf-8',
+                        extra=(('Content-Disposition', 'attachment; filename="study-template.json"'),))
                 elif path.path == "/pdf":
                     doc = one("id")
                     app.document(doc)
@@ -270,14 +253,17 @@ class Handler(BaseHTTPRequestHandler):
                     if len(pdf) > MAX_PDF or not pdf.startswith(b"%PDF-") or hashlib.sha256(pdf).hexdigest() != doc:
                         raise ValueError("El original no es un PDF válido o no coincide con su huella SHA-256")
                     self.send(pdf, kind="application/pdf", extra=(("Content-Disposition", 'inline; filename="document.pdf"'),))
+                elif path.path == "/metadata":
+                    from .metadata_web import view
+                    self.send(view(app, one("id"), one('history') == '1'))
                 elif path.path in ("/explore", "/analyze"):
-                    self.send(app.graph_view(path.path == "/analyze", one("doi") == "1"))
+                    self.send(app.graph_view(path.path == "/analyze", one("doi") == "1", one("view", "overview")))
                 elif path.path in ("/projects", "/project", "/project.json", "/project.ris") and app.projects is not None:
                     from .project_web import list_view, detail_view
                     if path.path == "/projects":
-                        self.send(list_view(app))
+                        self.send(list_view(app, one('archived') == '1'))
                     elif path.path == "/project":
-                        self.send(detail_view(app, int(one("id"))))
+                        self.send(detail_view(app, int(one("id")), one('tab', 'articles')))
                     elif path.path == "/project.json":
                         import json
                         self.send(json.dumps(app.projects.read(int(one("id"))), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="research.json"'),))
@@ -303,7 +289,7 @@ class Handler(BaseHTTPRequestHandler):
                     project = int(one("project")) if one("project") else None
                     if path.path == "/knowledge":
                         from .knowledge_web import view
-                        self.send(view(app, one("q"), project))
+                        self.send(view(app, one("q"), project, one('section', 'concepts'), int(one('term')) if one('term') else None))
                     else:
                         import json
                         self.send(json.dumps(app.knowledge.snapshot(project), ensure_ascii=False), kind="application/json; charset=utf-8", extra=(("Content-Disposition", 'attachment; filename="knowledge.json"'),))
@@ -338,7 +324,145 @@ class Handler(BaseHTTPRequestHandler):
             return
         app = self.server.app
         try:
-            if self.path == "/knowledge-action" and app.knowledge is not None:
+            if self.path in ('/connections','/connections/save'):
+                import json
+                try:
+                    if self.headers.get_content_type() != 'application/x-www-form-urlencoded':
+                        raise ValueError('Formato de solicitud no permitido.')
+                    fields = parse_qs(self.read_body(131072).decode('utf-8'),max_num_fields=20,keep_blank_values=True)
+                    if any(len(values) != 1 for values in fields.values()):
+                        raise ValueError('Campos duplicados.')
+                    get = lambda key: fields.get(key,[''])[0]
+                    if not self.token_ok(get('csrf')):
+                        self.send(json.dumps({'error':'Actualiza la página antes de continuar.'}),403,kind='application/json; charset=utf-8')
+                        return
+                    from .connections_web import action
+                    with app.lock:
+                        report = action(app,self.path,get)
+                    self.send(json.dumps(report,ensure_ascii=False),kind='application/json; charset=utf-8')
+                except (ValueError,RuntimeError) as exc:
+                    self.send(json.dumps({'error':str(exc)},ensure_ascii=False),400,kind='application/json; charset=utf-8')
+                except Exception:
+                    self.send(json.dumps({'error':'No se pudieron consultar las conexiones. Comprueba el índice en Configuración.'}),500,kind='application/json; charset=utf-8')
+            elif self.path in ('/proposal-action', '/quality-repair'):
+                if self.headers.get_content_type() != 'application/x-www-form-urlencoded':
+                    raise ValueError('Formato de formulario no permitido')
+                fields = parse_qs(self.read_body(65536).decode('utf-8'), max_num_fields=24, keep_blank_values=True)
+                if any(len(v) != 1 for k,v in fields.items() if k != 'evidence'):
+                    raise ValueError('Campos duplicados')
+                get = lambda key: fields.get(key, [''])[0]
+                if not self.token_ok(get('csrf')):
+                    self.error(403, 'Token de formulario no válido')
+                    return
+                with app.lock:
+                    if self.path == '/quality-repair':
+                        from .text_quality import TextQuality
+                        doc = get('document')
+                        app.document(doc)
+                        TextQuality(app.library).apply(doc, get('expected_sha'), get('reviewer'), get('note'))
+                        destination = url('/quality', id=doc)
+                    else:
+                        if app.projects is None:
+                            raise ValueError('Proyectos no disponibles')
+                        from .proposal_web import submit
+                        project = submit(app, get, [int(i) for i in fields.get('evidence', [])])
+                        destination = url('/proposals', project=project)
+                self.send('', 303, extra=(('Location', destination),))
+            elif self.path in ('/prepare-document', '/index-pending'):
+                if self.headers.get_content_type() != 'application/x-www-form-urlencoded':
+                    raise ValueError('Formato de formulario no permitido')
+                fields = parse_qs(self.read_body(32768).decode('utf-8'),max_num_fields=4,keep_blank_values=True)
+                if any(len(v) != 1 for v in fields.values()):
+                    raise ValueError('Campos duplicados')
+                get = lambda key: fields.get(key,[''])[0]
+                if not self.token_ok(get('csrf')):
+                    self.error(403,'Token de formulario no válido')
+                    return
+                with app.lock:
+                    if self.path == '/prepare-document':
+                        from .grobid import extract_local
+                        doc = get('document')
+                        app.document(doc)
+                        if app.bibliography.read(doc) is not None:
+                            raise ValueError('Este artículo ya tiene una extracción. Puedes revisar sus datos sin volver a procesarlo.')
+                        try:
+                            data = extract_local(app.library,doc)
+                        except RuntimeError as exc:
+                            raise ValueError('No se pudo completar la extracción. Comprueba GROBID en Configuración y vuelve a intentarlo.') from exc
+                        app.bibliography.ingest(doc,data,'local_grobid')
+                        destination = url('/document',id=doc,tab='details')
+                    else:
+                        if app.semantic is None:
+                            raise ValueError('La búsqueda por significado no está configurada.')
+                        report = list(app.semantic.index())
+                        if any(row.get('status') == 'error' for row in report):
+                            raise ValueError('Algunas páginas no se pudieron indexar. Las páginas completadas se conservan; puedes volver a intentarlo.')
+                        destination = '/settings'
+                self.send('',303,extra=(('Location',destination),))
+            elif self.path == '/study-action':
+                from .study_web import preview, save
+                if self.headers.get_content_type() != 'application/x-www-form-urlencoded':
+                    raise ValueError('Formato de formulario no permitido')
+                fields = parse_qs(self.read_body(262144).decode('utf-8'), max_num_fields=32, keep_blank_values=True)
+                if any(len(values) != 1 for values in fields.values()):
+                    raise ValueError('Campos duplicados')
+                form = {key: values[0] for key, values in fields.items()}
+                if not self.token_ok(form.get('csrf')):
+                    self.error(403, 'Token de formulario no válido')
+                    return
+                doc = form.get('document', '')
+                page = int(form.get('page', '1'))
+                project = int(form['project']) if form.get('project') else None
+                with app.lock:
+                    record = app.document(doc)
+                    if not 1 <= page <= record['page_count']:
+                        raise ValueError('Página de lectura no válida')
+                    if project is not None and app.projects is not None:
+                        app.projects.read(project)
+                    try:
+                        if form.get('action') == 'preview':
+                            draft = preview(app, doc, form.get('proposal', ''))
+                            self.send(app.document_view(doc, page, project=project, tab='studies', draft=draft))
+                            return
+                        if form.get('action') != 'save':
+                            raise ValueError('Acción de estudio no válida')
+                        study = save(app, doc, form)
+                    except ValueError as exc:
+                        self.send(app.document_view(doc, page, project=project, tab='studies', draft=form, error=str(exc)), 400)
+                        return
+                context = {'project': project} if project is not None else {}
+                destination = url('/document', id=doc, page=page, tab='studies', saved='study', **context)
+                self.send('', 303, extra=(('Location', destination + f'#study-{study}'),))
+            elif self.path == "/metadata-correct":
+                from .metadata_web import submit
+                if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+                    raise ValueError("Formato de formulario no permitido")
+                fields = parse_qs(self.read_body(262144).decode("utf-8"), max_num_fields=16, keep_blank_values=True)
+                if any(len(v) != 1 for v in fields.values()):
+                    raise ValueError("Campos duplicados")
+                get = lambda key: fields.get(key, [""])[0]
+                if not self.token_ok(get("csrf")):
+                    self.error(403, "Token de formulario no válido")
+                    return
+                with app.lock:
+                    try:
+                        doc = submit(app, get)
+                    except ValueError as exc:
+                        from .metadata_web import view
+                        doc = get('document')
+                        app.document(doc)
+                        draft = {key: get(key) for key in fields}
+                        detail = str(exc)
+                        if 'version changed' in detail:
+                            detail = 'Los datos bibliográficos han cambiado. Recarga el editor antes de aplicar tus correcciones.'
+                        elif detail == 'The correction does not change any metadata':
+                            detail = 'Los datos no han cambiado. Modifica un campo antes de guardar.'
+                        elif detail == 'Invalid DOI':
+                            detail = 'El DOI no tiene un formato válido.'
+                        self.send(view(app, doc, draft=draft, error=detail), 400)
+                        return
+                self.send("", 303, extra=(("Location", url("/metadata", id=doc)),))
+            elif self.path == "/knowledge-action" and app.knowledge is not None:
                 from .knowledge_web import submit
                 if self.headers.get_content_type() != "application/x-www-form-urlencoded":
                     raise ValueError("Formato de formulario no permitido")
@@ -350,8 +474,22 @@ class Handler(BaseHTTPRequestHandler):
                     self.error(403, "Token de formulario no válido")
                     return
                 with app.lock:
+                    context_project = int(get('context_project')) if get('context_project') else None
+                    context_term = int(get('context_term')) if get('context_term') else None
+                    context_section = get('context_section') or 'concepts'
+                    if context_section not in ('concepts', 'statements'):
+                        raise ValueError('Sección de conocimiento no válida')
+                    if context_project is not None:
+                        app.projects.read(context_project)
+                    if context_term is not None and context_term not in {t['id'] for t in app.knowledge.snapshot()['terms']}:
+                        raise ValueError('Concepto no encontrado')
                     submit(app,get)
-                self.send("", 303, extra=(("Location", "/knowledge"),))
+                context = {'section': context_section, 'saved': get('action')}
+                if context_project is not None:
+                    context['project'] = context_project
+                if context_term is not None:
+                    context['term'] = context_term
+                self.send("", 303, extra=(("Location", url('/knowledge', **context)),))
             elif self.path == "/project-action" and app.projects is not None:
                 from .project_web import submit
                 if self.headers.get_content_type() != "application/x-www-form-urlencoded":
@@ -364,8 +502,31 @@ class Handler(BaseHTTPRequestHandler):
                     self.error(403, "Token de formulario no válido")
                     return
                 with app.lock:
-                    project = submit(app, get)
-                self.send("", 303, extra=(("Location", url("/project", id=project)),))
+                    reader = get('return_reader') == '1' and get('action') in ('document', 'evidence', 'note', 'bookmark')
+                    if reader:
+                        doc, page, project = get('document'), int(get('page')), int(get('project'))
+                        app.document(doc)
+                        app.projects.read(project)
+                        if app.library.page(doc, page) is None:
+                            raise ValueError('Página no encontrada')
+                    try:
+                        project = submit(app, get)
+                    except ValueError as exc:
+                        if not reader or get('action') != 'evidence':
+                            raise
+                        messages = {
+                            'This evidence is already saved': 'Este fragmento ya está guardado en el proyecto. Puedes consultarlo allí o elegir otro.',
+                            'Page changed; reload before saving evidence': 'El texto de la página ha cambiado. Comprueba tu fragmento con el texto actual antes de volver a guardar.',
+                            'Quote must occur exactly once; select more context or specify its offset': 'El fragmento no aparece o se repite en esta página. Copia texto de la página actual e incluye más contexto.',
+                            'Provide an exact nonempty quote of at most 12000 characters': 'Elige un fragmento de entre 1 y 12.000 caracteres.',
+                        }
+                        draft = {key: get(key) for key in ('quote', 'interpretation', 'tag')}
+                        self.send(app.document_view(doc, page, project=project, draft=draft,
+                                  error=messages.get(str(exc), 'No se pudo guardar la evidencia. Revisa los campos e inténtalo de nuevo.')), 400)
+                        return
+                destination = (url('/document', id=doc, page=page, project=project, saved=get('action'))
+                               if reader else url('/project', id=project, tab={'note':'notes','query':'queries','evidence':'fragments','edit':'settings'}.get(get('action'),'articles'), saved=get('action')))
+                self.send("", 303, extra=(("Location", destination),))
             elif self.path == "/review":
                 if self.headers.get_content_type() != "application/x-www-form-urlencoded":
                     raise ValueError("Formato de formulario no permitido")
@@ -386,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
                 with app.lock:
                     app.document(doc)
                     app.network.review(doc, get("reference"), decision, get("note"), target, expected_source_run=int(get("source_run")), expected_target_run=target_run)
-                self.send("", 303, extra=(("Location", url("/document", id=doc)),))
+                self.send("", 303, extra=(("Location", url("/document", id=doc, tab='references')),))
             elif self.path == "/import":
                 if self.headers.get_content_type() != "multipart/form-data":
                     raise ValueError("Formato de importación no permitido")
@@ -427,11 +588,11 @@ class Handler(BaseHTTPRequestHandler):
             self.error(400, "No se pudo procesar la solicitud. Comprueba el archivo o el formulario.")
 
 
-def serve(library, bibliography, network, import_pdf, port=8765, semantic=None):
+def serve(library, bibliography, network, import_pdf, port=8765, semantic=None, proposal_engine=None):
     if not 1 <= port <= 65535:
         raise ValueError("Puerto fuera de rango")
     from .projects import Projects
-    with LocalServer(WebApp(library, bibliography, network, import_pdf, semantic, Projects(library)), port) as server:
+    with LocalServer(WebApp(library, bibliography, network, import_pdf, semantic, Projects(library), proposal_engine), port) as server:
         print(f"Academic Knowledge: {server.origin}", flush=True)
         try:
             server.serve_forever()

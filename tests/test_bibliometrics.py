@@ -6,7 +6,7 @@ from pathlib import Path
 from academic_knowledge.bibliography import Bibliography, SCHEMA as BIBLIOGRAPHY_SCHEMA
 from academic_knowledge.bibliometrics import CitationNetwork
 from academic_knowledge.semantic import SCHEMA as SEMANTIC_SCHEMA
-from academic_knowledge.store import Library, SCHEMA
+from academic_knowledge.store import Library, SCHEMA, SCHEMA_VERSION
 from test_bibliography import tei, work
 
 
@@ -99,7 +99,7 @@ class NetworkTests(unittest.TestCase):
             db.close()
         library=Library(root)
         with library.connect() as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],7)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
         self.assertEqual(CitationNetwork(library).graph()['coverage']['documents'],0)
 
 

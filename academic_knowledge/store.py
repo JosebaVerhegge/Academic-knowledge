@@ -1,6 +1,7 @@
 """Storage adapter for the local feasibility prototype (SQLite + FTS5)."""
 
 import re
+import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -9,8 +10,15 @@ from .bibliography import SCHEMA as BIBLIOGRAPHY_SCHEMA
 from .semantic import SCHEMA as SEMANTIC_SCHEMA
 from .bibliometrics import SCHEMA as REVIEW_SCHEMA
 from .projects import SCHEMA as PROJECT_SCHEMA
+from .projects import LIFECYCLE_SCHEMA
 from .knowledge import SCHEMA as KNOWLEDGE_SCHEMA
 from .support import SCHEMA as SUPPORT_SCHEMA
+from .workflow_schema import SCHEMA as WORKFLOW_SCHEMA
+from .continuation import SCHEMA as CONTINUATION_SCHEMA
+from .corpora import SCHEMA as CORPUS_SCHEMA
+from .studies import SCHEMA as STUDY_SCHEMA
+
+SCHEMA_VERSION = 12
 
 
 SCHEMA = """
@@ -55,11 +63,15 @@ class Library:
         self.db_path = self.root / "library.sqlite3"
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6, 7):
+            if version not in range(SCHEMA_VERSION + 1):
                 raise RuntimeError(f"Unsupported schema version: {version}")
-            if version < 7:
-                schema = (SCHEMA if version == 0 else "") + (BIBLIOGRAPHY_SCHEMA if version < 2 else "") + (SEMANTIC_SCHEMA if version < 3 else "") + (REVIEW_SCHEMA if version < 4 else "") + (PROJECT_SCHEMA if version < 5 else "") + (KNOWLEDGE_SCHEMA if version < 6 else SUPPORT_SCHEMA)
-                db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nPRAGMA user_version=7;\nCOMMIT;")
+            if version < SCHEMA_VERSION:
+                schemas = [SCHEMA, BIBLIOGRAPHY_SCHEMA, SEMANTIC_SCHEMA, REVIEW_SCHEMA,
+                           PROJECT_SCHEMA, KNOWLEDGE_SCHEMA.removesuffix(SUPPORT_SCHEMA),
+                           SUPPORT_SCHEMA, LIFECYCLE_SCHEMA, WORKFLOW_SCHEMA, CONTINUATION_SCHEMA, CORPUS_SCHEMA,
+                           STUDY_SCHEMA]
+                db.executescript("BEGIN IMMEDIATE;\n" + ''.join(schemas[version:]) +
+                                 f"\nPRAGMA user_version={SCHEMA_VERSION};\nCOMMIT;")
 
     @contextmanager
     def connect(self):
@@ -112,7 +124,18 @@ class Library:
             return None
         return {**dict(row), "pdf_path": str(self.pdf_path(document_id))}
 
-    def search(self, query: str, limit: int = 20):
+    @staticmethod
+    def bibliographic_titles(db, document_ids):
+        ids = sorted(set(document_ids))
+        if not ids:
+            return {}
+        placeholders = ','.join('?' for _ in ids)
+        rows = db.execute(f"""SELECT c.document_id,r.metadata_json FROM bibliography_current c
+            JOIN bibliography_runs r ON r.id=c.run_id WHERE c.document_id IN ({placeholders})""", ids)
+        return {r['document_id']: meta['title'] for r in rows
+                for meta in [json.loads(r['metadata_json'])] if meta.get('title')}
+
+    def search(self, query: str, limit: int = 20, *, document_ids=None):
         if not 1 <= limit <= 100:
             raise ValueError("Limit must be between 1 and 100")
         tokens = re.findall(r"[^\W_]+", query, flags=re.UNICODE)
@@ -121,6 +144,7 @@ class Library:
         if len(tokens) > 32:
             raise ValueError("Use at most 32 search terms")
         expression = " AND ".join(f'"{token}"' for token in tokens)
+        scope, args = self.search_scope(document_ids)
         with self.connect() as db:
             rows = db.execute(
                 """SELECT d.id AS document_id, d.title, p.page_number,
@@ -128,7 +152,16 @@ class Library:
                 bm25(page_index) AS score
                 FROM page_index JOIN pages p ON p.id=page_index.rowid
                 JOIN documents d ON d.id=p.document_id
-                WHERE page_index MATCH ? ORDER BY score, d.id, p.page_number LIMIT ?""",
-                (expression, limit),
+                WHERE page_index MATCH ? """ + scope + " ORDER BY score, d.id, p.page_number LIMIT ?",
+                (expression, *args, limit),
             ).fetchall()
-        return [{**dict(r), "pdf_path": str(self.pdf_path(r["document_id"]))} for r in rows]
+            titles = self.bibliographic_titles(db, (r['document_id'] for r in rows))
+        return [{**dict(r), "title": titles.get(r['document_id'], r['title']),
+                 "pdf_path": str(self.pdf_path(r["document_id"]))} for r in rows]
+
+    @staticmethod
+    def search_scope(document_ids, column='d.id'):
+        if document_ids is None:
+            return '', ()
+        ids = tuple(sorted(set(document_ids)))
+        return (' AND ' + column + ' IN (SELECT value FROM json_each(?))', (json.dumps(ids),))

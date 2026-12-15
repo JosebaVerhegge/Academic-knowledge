@@ -13,7 +13,7 @@ from academic_knowledge.bibliometrics import CitationNetwork
 from academic_knowledge.ingest import import_pdf
 from academic_knowledge.knowledge import Knowledge
 from academic_knowledge.projects import Projects
-from academic_knowledge.store import Library
+from academic_knowledge.store import Library, SCHEMA_VERSION
 from academic_knowledge.web import LocalServer, WebApp
 from test_library import fixture_pdf
 
@@ -38,10 +38,13 @@ class SupportIntegrationTests(unittest.TestCase):
             # Reconstruct the v6 table set without changing prior knowledge or documents.
             with library.connect() as db:
                 db.execute('DROP TABLE knowledge_evidence_events')
+                for name in ('project_task_events','project_tasks','reading_positions','proposal_events','proposal_items','proposal_batches','text_revisions','project_events','project_state'):
+                    db.execute('DROP TABLE IF EXISTS '+name)
+                db.execute('ALTER TABLE research_queries DROP COLUMN filters_json')
                 db.execute('PRAGMA user_version=6')
             library=Library(library.root)
             with library.connect() as db:
-                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],7)
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
             app=WebApp(library,Bibliography(library),CitationNetwork(library),import_pdf,projects=Projects(library))
             self.assertEqual(app.knowledge.snapshot()['assertions'][0]['status'],'reviewed')
             server=LocalServer(app,0)

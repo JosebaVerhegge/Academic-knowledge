@@ -7,6 +7,7 @@ from pathlib import Path
 from .batch import bibliography_status, enrich_pending
 from .bibliography import Bibliography, MAX_TEI_BYTES
 from .bibliometrics import CitationNetwork
+from .corpora import apply_corpus, read_corpus
 from .evaluation import evaluate, load_questions
 from .grobid import extract_local
 from .ingest import discover, import_pdf
@@ -14,8 +15,8 @@ from .semantic import LocalE5, SemanticIndex
 from .store import Library
 
 
-def emit(value):
-    print(json.dumps(value, ensure_ascii=False))
+def emit(value, *, ensure_ascii=False):
+    print(json.dumps(value, ensure_ascii=ensure_ascii))
 
 
 def emit_batch(items):
@@ -31,6 +32,11 @@ def add_search_options(parser):
     parser.add_argument("--model", type=Path, help="Explicit local E5 directory")
 
 
+def add_corpus_years(parser):
+    parser.add_argument("--year-from", type=int, help="First publication year, inclusive")
+    parser.add_argument("--year-to", type=int, help="Last publication year, inclusive")
+
+
 def semantic_index(library, args):
     if args.model is None:
         raise ValueError("Provide --model /path/to/local/e5")
@@ -44,10 +50,24 @@ def main(argv=None):
     commands.add_parser("init")
     ingest = commands.add_parser("import")
     ingest.add_argument("paths", nargs="+")
+    catalog = commands.add_parser("catalog-diagnose", help="Compare an XLSX catalog with local PDFs without importing")
+    catalog.add_argument("workbook", type=Path)
+    catalog.add_argument("--sheet", help="Worksheet name (defaults to Publicaciones or the only worksheet)")
+    catalog.add_argument("--header-row", type=int, help="One-based row containing column names")
+    catalog.add_argument("--pdf", type=Path, action="append", default=[], help="PDF or directory to inspect; repeat to add sources")
+    catalog.add_argument("--with-library", action="store_true", help="Also compare with the existing --library, opened read-only")
+    apply = commands.add_parser("corpus-apply", help="Apply a reviewed JSON manifest to a corpus")
+    apply.add_argument("corpus")
+    apply.add_argument("manifest", type=Path)
+    corpus = commands.add_parser("corpus-show", help="Show publications, linked documents and coverage for a corpus")
+    corpus.add_argument("corpus")
+    add_corpus_years(corpus)
     commands.add_parser("list")
     search = commands.add_parser("search")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=20)
+    search.add_argument("--corpus", help="Restrict retrieval to the documents of this corpus")
+    add_corpus_years(search)
     add_search_options(search)
     page = commands.add_parser("page")
     page.add_argument("document_id")
@@ -62,6 +82,12 @@ def main(argv=None):
     batch.add_argument("--timeout", type=int, default=180)
     batch.add_argument("--limit", type=int)
     commands.add_parser("bibliography-status")
+    correct = commands.add_parser("metadata-correct", help="Create a versioned bibliographic correction from a JSON patch")
+    correct.add_argument("document_id")
+    correct.add_argument("changes", type=Path)
+    correct.add_argument("--expected-run", type=int, required=True)
+    correct.add_argument("--reviewer", required=True)
+    correct.add_argument("--note", required=True)
     refs = commands.add_parser("references")
     refs.add_argument("document_id")
     refs.add_argument("--run", type=int)
@@ -94,6 +120,8 @@ def main(argv=None):
     web = commands.add_parser("web", help="Start the private local browser interface")
     web.add_argument("--port", type=int, default=8765)
     web.add_argument("--model", type=Path, help="Optional local E5 directory")
+    web.add_argument('--ollama-model', help='Installed local Ollama model for the proposal inbox')
+    web.add_argument('--ollama-offline-confirmed', action='store_true', help='Confirm the local Ollama server is isolated from external networks')
     profile = commands.add_parser("knowledge-import-profile", help="Import a versioned domain vocabulary")
     profile.add_argument("path", type=Path)
     profile.add_argument("--language", default="es")
@@ -127,9 +155,17 @@ def main(argv=None):
     mentions.add_argument("--hit-limit", type=int, default=100)
     args = parser.parse_args(argv)
     try:
+        if args.command == "catalog-diagnose":
+            from .catalog import diagnose
+            report = diagnose(args.workbook, sheet=args.sheet, header_row=args.header_row,
+                              pdf_paths=args.pdf, library_root=args.library if args.with_library else None)
+            emit(report, ensure_ascii=True)
+            return int(bool(report["file_errors"] or report["summary"]["invalid_rows"]))
         library = Library(args.library)
         if args.command == "init":
-            emit({"library": str(library.root), "schema": 7})
+            with library.connect() as db:
+                version = db.execute('PRAGMA user_version').fetchone()[0]
+            emit({"library": str(library.root), "schema": version})
         elif args.command == "import":
             failed = False
             for source in discover(args.paths):
@@ -139,13 +175,36 @@ def main(argv=None):
                     failed = True
                     emit({"source": str(source), "status": "error", "error": str(exc)})
             return int(failed)
+        elif args.command == "metadata-correct":
+            with args.changes.open('rb') as handle:
+                raw = handle.read(128 * 1024 + 1)
+            if len(raw) > 128 * 1024:
+                raise ValueError("Metadata patch exceeds 128 KiB")
+            emit(Bibliography(library).correct_metadata(args.document_id, json.loads(raw),
+                 expected_run_id=args.expected_run, reviewer=args.reviewer, note=args.note))
         elif args.command == "list":
             emit(library.documents())
+        elif args.command == "corpus-apply":
+            with args.manifest.open("rb") as handle:
+                raw = handle.read(4 * 1024 * 1024 + 1)
+            if len(raw) > 4 * 1024 * 1024:
+                raise ValueError("El lote confirmado supera 4 MiB")
+            emit(apply_corpus(library, args.corpus, json.loads(raw)), ensure_ascii=True)
+        elif args.command == "corpus-show":
+            emit(read_corpus(library, args.corpus, year_from=args.year_from, year_to=args.year_to), ensure_ascii=True)
         elif args.command == "search":
+            document_ids = None
+            if args.corpus is not None:
+                scope = read_corpus(library, args.corpus, year_from=args.year_from, year_to=args.year_to)
+                document_ids = [document["id"] for publication in scope["publications"]
+                                for document in publication["documents"]]
+            elif args.year_from is not None or args.year_to is not None:
+                raise ValueError("El filtro de año requiere --corpus")
             if args.mode == "text":
-                emit(library.search(args.query, args.limit))
+                emit(library.search(args.query, args.limit, document_ids=document_ids))
             else:
-                emit(semantic_index(library, args).search(args.query, args.limit, args.mode == "hybrid"))
+                emit(semantic_index(library, args).search(
+                    args.query, args.limit, args.mode == "hybrid", document_ids=document_ids))
         elif args.command == "page":
             result = library.page(args.document_id, args.number)
             if result is None:
@@ -217,7 +276,9 @@ def main(argv=None):
         elif args.command == "web":
             from .web import serve
             index = semantic_index(library, args) if args.model is not None else None
-            serve(library, Bibliography(library), CitationNetwork(library), import_pdf, args.port, index)
+            from .proposals import LocalOllama
+            engine = LocalOllama(args.ollama_model, offline_confirmed=args.ollama_offline_confirmed) if args.ollama_model else None
+            serve(library, Bibliography(library), CitationNetwork(library), import_pdf, args.port, index, engine)
         elif args.command == "evaluate":
             if args.mode == "text":
                 report = evaluate(library, load_questions(args.questions), library.search, args.k)

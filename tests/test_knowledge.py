@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from academic_knowledge.knowledge import Knowledge, SCHEMA
-from academic_knowledge.projects import digest
+from academic_knowledge.projects import digest, LIFECYCLE_SCHEMA
 
 
 class FixtureLibrary:
@@ -22,7 +22,7 @@ class FixtureLibrary:
                 CREATE TABLE research_evidence(id INTEGER PRIMARY KEY,project_id INTEGER REFERENCES projects(id),
                     document_id TEXT,page_number INTEGER,start_char INTEGER,end_char INTEGER,page_sha TEXT,quote TEXT,
                     FOREIGN KEY(document_id,page_number) REFERENCES pages(document_id,page_number));
-            ''' + SCHEMA)
+            ''' + SCHEMA + LIFECYCLE_SCHEMA)
             db.executemany('INSERT INTO projects VALUES (?)',[(1,),(2,)])
             db.executemany('INSERT INTO documents VALUES (?,?)',[('a','Article A'),('b','Article B')])
             for i, project, doc, page, quote in [(1,1,'a',1,'Capital social'),(2,1,'b',1,'Identidad'),(3,2,'a',1,'Capital social')]:

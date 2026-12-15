@@ -58,8 +58,8 @@ class AnalyticsIntegrationTests(unittest.TestCase):
                     finally:
                         conn.close()
 
-                self.assertIn('Analítica del conocimiento',request('/analyze')[1])
-                self.assertIn('Analizar conocimiento',request('/knowledge')[1])
+                self.assertIn('Conceptos y evidencias',request('/analyze')[1])
+                self.assertIn('Conceptos',request('/knowledge')[1])
                 status,body=request('/knowledge-analytics',project=project,domain='sports')
                 self.assertEqual(status,200)
                 self.assertIn('Conceptos por año',body)

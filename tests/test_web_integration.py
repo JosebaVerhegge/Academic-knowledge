@@ -33,7 +33,7 @@ class WebIntegrationTests(unittest.TestCase):
             self.assertIn("2", app.library_view())
             arun = bibliography.ingest(a["id"], tei("A", "10.1234/a", references=work("B", "10.1234/b", ref_id="b0")), "supplied_tei")["run_id"]
             brun = bibliography.ingest(b["id"], tei("B", "10.1234/b"), "supplied_tei")["run_id"]
-            self.assertIn("DOI coincidente", app.document_view(a["id"], 1))
+            self.assertIn("DOI coincidente", app.document_view(a["id"], 1, tab='references'))
             self.assertEqual(len(bibliography.active_documents()), 2)
             with self.assertRaises(ValueError):
                 network.review(a["id"], "b0", "accept", "stale", b["id"], expected_source_run=arun + 100, expected_target_run=brun)
@@ -42,7 +42,7 @@ class WebIntegrationTests(unittest.TestCase):
                 network.review(a["id"], "b0", "accept", "stale", b["id"], expected_source_run=arun, expected_target_run=brun)
             self.assertEqual(network.history(a["id"]), [])
             network.review(a["id"], "b0", "accept", "checked", b["id"], expected_source_run=arun, expected_target_run=updated)
-            self.assertIn("Revisada", app.document_view(a["id"], 1))
+            self.assertIn("Revisada", app.document_view(a["id"], 1, tab='references'))
             self.assertEqual(len(network.graph()["citation_edges"]), 1)
             self.assertIn("Red de citas", app.graph_view(False, False))
 

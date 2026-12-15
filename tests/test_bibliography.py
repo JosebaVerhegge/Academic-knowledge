@@ -9,7 +9,7 @@ from unittest.mock import patch
 from academic_knowledge.bibliography import Bibliography, normalize_doi, parse_tei
 from academic_knowledge.grobid import extract_local
 from academic_knowledge.ingest import import_pdf
-from academic_knowledge.store import Library, SCHEMA
+from academic_knowledge.store import Library, SCHEMA, SCHEMA_VERSION
 from test_library import fixture_pdf
 
 
@@ -118,7 +118,7 @@ class BibliographyTests(unittest.TestCase):
         migrated = Library(root)
         self.assertEqual(migrated.search("sociologia")[0]["page_number"], 1)
         with migrated.connect() as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
         self.assertEqual(Bibliography(migrated).ingest("a"*64, tei("Old"), "supplied_tei")["references"], 0)
 
     @patch("academic_knowledge.grobid.http.client.HTTPConnection")

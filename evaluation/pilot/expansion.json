@@ -1,0 +1,1231 @@
+{
+  "version": 1,
+  "selection_date": "2026-12-06",
+  "target_total_documents": 50,
+  "existing_documents": 9,
+  "selection_method": "Purposive multilingual sports-sociology pilot. Excludes editorials, errata, clinical studies and physical-performance-only studies. Not a representative or systematic review corpus.",
+  "articles": [
+    {
+      "id": "10-3389-fspor-2025-1641914",
+      "doi": "10.3389/fspor.2025.1641914",
+      "title": "One sport, one family: negotiating inclusion, identity, and difference in national sports organizations",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Kim",
+          "family": "Wickman"
+        },
+        {
+          "given": "Malin",
+          "family": "Andersson"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1641914/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2025.1641914/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2025.1641914",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-825440",
+      "doi": "10.3389/fspor.2022.825440",
+      "title": "Social Media and the Olympics: A Chance for Improving Gender Equality",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Aneta",
+          "family": "Grabmüllerová"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.825440/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.825440/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.825440",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-625677",
+      "doi": "10.3389/fspor.2021.625677",
+      "title": "Innovation for Positive Sustainable Legacy From Mega Sports Events: Virtual Reality as a Tool for Social Inclusion Legacy for Paris 2024 Paralympic Games",
+      "year": 2021,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Terri",
+          "family": "Byers"
+        },
+        {
+          "given": "Emily Jane",
+          "family": "Hayday"
+        },
+        {
+          "given": "Fred",
+          "family": "Mason"
+        },
+        {
+          "given": "Phillip",
+          "family": "Lunga"
+        },
+        {
+          "given": "Daneka",
+          "family": "Headley"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.625677/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.625677/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.625677",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-787334",
+      "doi": "10.3389/fspor.2021.787334",
+      "title": "Understanding Girls' Motivation to Participate in Sport: The Effects of Social Identity and Physical Self-Concept",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Ross M.",
+          "family": "Murray"
+        },
+        {
+          "given": "Alyona",
+          "family": "Koulanova"
+        },
+        {
+          "given": "Catherine M.",
+          "family": "Sabiston"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.787334/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.787334/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.787334",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-978612",
+      "doi": "10.3389/fspor.2022.978612",
+      "title": "Paradoxes in practices of inclusion in physical education",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Corina",
+          "family": "van Doodewaard"
+        },
+        {
+          "given": "Annelies",
+          "family": "Knoppers"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.978612/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.978612/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.978612",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-1060622",
+      "doi": "10.3389/fspor.2022.1060622",
+      "title": "New horizons in the sociology of sport",
+      "year": 2023,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Richard",
+          "family": "Giulianotti"
+        },
+        {
+          "given": "Ansgar",
+          "family": "Thiel"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.1060622/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.1060622/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.1060622",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1456908",
+      "doi": "10.3389/fspor.2024.1456908",
+      "title": "From “safe” to “brave” spaces: pedagogical practices of exclusion to promote inclusion within & beyond skateboarding",
+      "year": 2024,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Robert",
+          "family": "Petrone"
+        },
+        {
+          "given": "Becky",
+          "family": "Beal"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1456908/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1456908/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1456908",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2025-1564617",
+      "doi": "10.3389/fspor.2025.1564617",
+      "title": "In the perception of the Olympic movement and gender equity in sport, are gender and sport practice determining factors?",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Hussein",
+          "family": "Muñoz-Helú"
+        },
+        {
+          "given": "Luis Felipe",
+          "family": "Reynoso-Sánchez"
+        },
+        {
+          "given": "Karla Noelia",
+          "family": "Cruz-Morales"
+        },
+        {
+          "given": "Ciria Margarita",
+          "family": "Salazar-C"
+        },
+        {
+          "given": "Leonardo Jose",
+          "family": "Mataruna-Dos-Santos"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1564617/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2025.1564617/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2025.1564617",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-920806",
+      "doi": "10.3389/fspor.2022.920806",
+      "title": "Activism for intersectional justice in sport sociology: Using intersectionality in research and in the classroom",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Emma",
+          "family": "Calow"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.920806/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.920806/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.920806",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1383559",
+      "doi": "10.3389/fspor.2024.1383559",
+      "title": "Performing performance: young aspiring athletes’ presentation of athletic identity",
+      "year": 2024,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Anette",
+          "family": "Skilbred"
+        },
+        {
+          "given": "Åse",
+          "family": "Strandbu"
+        },
+        {
+          "given": "Sigmund",
+          "family": "Loland"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1383559/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1383559/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1383559",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1319963",
+      "doi": "10.3389/fspor.2024.1319963",
+      "title": "The lambs of sheepfoot lane: Oldham Athletic AFC 1960–2023; football, politics and identity",
+      "year": 2024,
+      "language": "en",
+      "authors": [
+        {
+          "given": "James",
+          "family": "O'Brien"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1319963/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1319963/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1319963",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-669547",
+      "doi": "10.3389/fspor.2021.669547",
+      "title": "Humanitarian Athletic Participation and Identity Work",
+      "year": 2021,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Amanda",
+          "family": "Terrell"
+        },
+        {
+          "given": "Benjamin",
+          "family": "Houltberg"
+        },
+        {
+          "given": "Sarah",
+          "family": "Brown"
+        },
+        {
+          "given": "Rachel",
+          "family": "Falco"
+        },
+        {
+          "given": "Sarah",
+          "family": "Schnitker"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.669547/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.669547/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.669547",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-916070",
+      "doi": "10.3389/fspor.2022.916070",
+      "title": "The co-conditioning of dis/ability and gender: An intersectionality study of Powerchair Hockey",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Laurent",
+          "family": "Paccaud"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.916070/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.916070/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.916070",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1406949",
+      "doi": "10.3389/fspor.2024.1406949",
+      "title": "Athletic identity affects prevalence and disclosure of emotional abuse in Finnish athletes",
+      "year": 2024,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Jatta",
+          "family": "Muhonen"
+        },
+        {
+          "given": "Ashley",
+          "family": "Stirling"
+        },
+        {
+          "given": "Marja",
+          "family": "Kokkonen"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1406949/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1406949/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1406949",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2025-1537064",
+      "doi": "10.3389/fspor.2025.1537064",
+      "title": "Does gender equality in sports matter? examining the socio-economic impact on public perceptions",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Alessandro",
+          "family": "Indelicato"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1537064/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2025.1537064/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2025.1537064",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2019-00003",
+      "doi": "10.3389/fspor.2019.00003",
+      "title": "What About the Girls? Exploring the Gender Data Gap in Talent Development",
+      "year": 2019,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Orlaith",
+          "family": "Curran"
+        },
+        {
+          "given": "Aine",
+          "family": "MacNamara"
+        },
+        {
+          "given": "David",
+          "family": "Passmore"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/article/10.3389/fspor.2019.00003/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2019.00003/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2019.00003",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2025-1595501",
+      "doi": "10.3389/fspor.2025.1595501",
+      "title": "Constructing national identity: media narratives on the naturalization of football players in Indonesia",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Ahmad",
+          "family": "Ismail"
+        },
+        {
+          "given": "Hardiyanti",
+          "family": "Munsi"
+        },
+        {
+          "given": "Semiarto Aji",
+          "family": "Purwanto"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1595501/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2025.1595501/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2025.1595501",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1362664",
+      "doi": "10.3389/fspor.2024.1362664",
+      "title": "Female blind baseball players against gender discrimination: the “red diamonds” experience",
+      "year": 2024,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Giuditta",
+          "family": "Carretti"
+        },
+        {
+          "given": "Pippo",
+          "family": "Russo"
+        },
+        {
+          "given": "Mirko",
+          "family": "Manetti"
+        },
+        {
+          "given": "Mirca",
+          "family": "Marini"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1362664/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1362664/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1362664",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-709640",
+      "doi": "10.3389/fspor.2021.709640",
+      "title": "Women in International Elite Athletics: Gender (in)equality and National Participation",
+      "year": 2021,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Henk Erik",
+          "family": "Meier"
+        },
+        {
+          "given": "Mara Verena",
+          "family": "Konjer"
+        },
+        {
+          "given": "Jörg",
+          "family": "Krieger"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.709640/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.709640/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.709640",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-710666",
+      "doi": "10.3389/fspor.2021.710666",
+      "title": "Five-Year Changes in Community-Level Sport Participation, and the Role of Gender Strategies",
+      "year": 2021,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Rochelle",
+          "family": "Eime"
+        },
+        {
+          "given": "Melanie",
+          "family": "Charity"
+        },
+        {
+          "given": "Jack",
+          "family": "Harvey"
+        },
+        {
+          "given": "Hans",
+          "family": "Westerbeek"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.710666/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.710666/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.710666",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2024-1479425",
+      "doi": "10.3389/fspor.2024.1479425",
+      "title": "The impact of large-scale sports events on national identity: a structural equation model based on the residents' perspective",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Jing",
+          "family": "Wang"
+        },
+        {
+          "given": "Zhiyi",
+          "family": "He"
+        },
+        {
+          "given": "Yijuan",
+          "family": "Lu"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1479425/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2024.1479425/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2024.1479425",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-893019",
+      "doi": "10.3389/fspor.2022.893019",
+      "title": "“It's My Country I'm Playing for”—A Biographical Study on National Identity Development of Youth Elite Football Players With Migrant Background",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Klaus",
+          "family": "Seiberth"
+        },
+        {
+          "given": "Ansgar",
+          "family": "Thiel"
+        },
+        {
+          "given": "Jannika M.",
+          "family": "John"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.893019/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.893019/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.893019",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2025-1617447",
+      "doi": "10.3389/fspor.2025.1617447",
+      "title": "“Sport can unite people, but not with them, they don't love this country” ethnic prejudice and identity among basketball fans in North Macedonia",
+      "year": 2025,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Arin",
+          "family": "Agich"
+        },
+        {
+          "given": "Luca",
+          "family": "Váradi"
+        },
+        {
+          "given": "Tamás",
+          "family": "Dóczi"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1617447/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2025.1617447/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2025.1617447",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2021-736595",
+      "doi": "10.3389/fspor.2021.736595",
+      "title": "Calculating the Social Return on Investment of a Japanese Professional Soccer Team's Corporate Social Responsibility Activities",
+      "year": 2022,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Daichi",
+          "family": "Oshimi"
+        },
+        {
+          "given": "Shiro",
+          "family": "Yamaguchi"
+        },
+        {
+          "given": "Takayuki",
+          "family": "Fukuhara"
+        },
+        {
+          "given": "Yoshifumi",
+          "family": "Tagami"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2021.736595/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2021.736595/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2021.736595",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-3389-fspor-2022-1060851",
+      "doi": "10.3389/fspor.2022.1060851",
+      "title": "Advancing feminist innovation in sport studies: A transdisciplinary dialogue on gender, health and wellbeing",
+      "year": 2023,
+      "language": "en",
+      "authors": [
+        {
+          "given": "Holly",
+          "family": "Thorpe"
+        },
+        {
+          "given": "Sheree",
+          "family": "Bekker"
+        },
+        {
+          "given": "Simone",
+          "family": "Fullagar"
+        },
+        {
+          "given": "Nonhlanhla",
+          "family": "Mkumbuzi"
+        },
+        {
+          "given": "Sophia",
+          "family": "Nimphius"
+        },
+        {
+          "given": "Madeleine",
+          "family": "Pape"
+        },
+        {
+          "given": "Stacy T.",
+          "family": "Sims"
+        },
+        {
+          "given": "A.",
+          "family": "Travers"
+        }
+      ],
+      "venue": "Frontiers in Sports and Active Living",
+      "source_url": "https://www.frontiersin.org/articles/10.3389/fspor.2022.1060851/full",
+      "pdf_urls": [
+        "https://www.frontiersin.org/articles/10.3389/fspor.2022.1060851/pdf"
+      ],
+      "license_urls": [
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.3389/fspor.2022.1060851",
+      "selection_reason": "identity, gender, inclusion, institutions and social inequalities",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-11159",
+      "doi": "10.22456/1982-8918.11159",
+      "title": "POR UMA GÊNESE DO CAMPO DA SOCIOLOGIA DO ESPORTE: CENÁRIOS E PERSPECTIVAS",
+      "year": 2010,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Juliano De",
+          "family": "Souza"
+        },
+        {
+          "given": "Wanderley",
+          "family": "Marchi Júnior"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/11159",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/11159/8920",
+        "https://seer.ufrgs.br/Movimento/article/download/11159/27314",
+        "https://seer.ufrgs.br/Movimento/article/download/11159/28287"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.11159",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-10496",
+      "doi": "10.22456/1982-8918.10496",
+      "title": "POR UMA SOCIOLOGIA REFLEXIVA DO ESPORTE: CONSIDERAÇÕES TEÓRICO-METODOLÓGICAS A PARTIR DA OBRA DE PIERRE BOURDIEU",
+      "year": 2009,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Juliano De",
+          "family": "Souza"
+        },
+        {
+          "given": "Wanderley",
+          "family": "Marchi Júnior"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/10496",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/10496/7529",
+        "https://seer.ufrgs.br/Movimento/article/download/10496/26896",
+        "https://seer.ufrgs.br/Movimento/article/download/10496/28339"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.10496",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-48257",
+      "doi": "10.22456/1982-8918.48257",
+      "title": "A SOCIOLOGIA PÚBLICA NO CAMPO DA PRODUÇÃO E INTERVENÇÃO EM ESPORTE E LAZER",
+      "year": 2015,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Otavio Guimarães Tavares da",
+          "family": "Silva"
+        },
+        {
+          "given": "Liana",
+          "family": "Romera"
+        },
+        {
+          "given": "Carlos Nazareno",
+          "family": "Borges"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/48257",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/48257/32817",
+        "https://seer.ufrgs.br/Movimento/article/download/48257/33384",
+        "https://seer.ufrgs.br/Movimento/article/download/48257/35220"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.48257",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-103290",
+      "doi": "10.22456/1982-8918.103290",
+      "title": "A SOCIOLOGIA DO ESPORTE NA ARGENTINA: APONTAMENTOS PRELIMINARES ACERCA DA ESTRUTURAÇÃO DE UM SUBCAMPO ACADÊMICO-CIENTÍFICO",
+      "year": 2020,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Letícia Cristina Lima",
+          "family": "Moraes"
+        },
+        {
+          "given": "Alejo",
+          "family": "Levoratti"
+        },
+        {
+          "given": "Wanderley Marchi",
+          "family": "Júnior"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/103290",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/103290/60149"
+      ],
+      "license_urls": [
+        "http://creativecommons.org/licenses/by/4.0"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.103290",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-5190",
+      "doi": "10.22456/1982-8918.5190",
+      "title": "Projetos de Inclusão Social através do esporte: notas sobre a avaliação.",
+      "year": 2009,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "José Antonio",
+          "family": "Vianna"
+        },
+        {
+          "given": "Hugo Rodolfo",
+          "family": "Lovisolo"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/5190",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/5190/5583",
+        "https://seer.ufrgs.br/Movimento/article/download/5190/25125",
+        "https://seer.ufrgs.br/Movimento/article/download/5190/28289"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.5190",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-100711",
+      "doi": "10.22456/1982-8918.100711",
+      "title": "CONTROLE E PARTICIPAÇÃO SOCIAL NO PROGRAMA ESPORTE E LAZER DA CIDADE (PELC): reflexões sobre o papel e a atuação das instituições",
+      "year": 2020,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Bruno Ocelli",
+          "family": "Ungheri"
+        },
+        {
+          "given": "Hélder Ferreira",
+          "family": "Isayama"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/100711",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/100711/57801"
+      ],
+      "license_urls": [
+        "http://creativecommons.org/licenses/by-nc/4.0"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.100711",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-66829",
+      "doi": "10.22456/1982-8918.66829",
+      "title": "ESPORTE PARA O DESENVOLVIMENTO E A PAZ: LEITURAS ACADÊMICAS EM DIÁLOGO COM OS USOS DO ESPORTE PARA A PACIFICAÇÃO NO RIO DE JANEIRO",
+      "year": 2018,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Nadyne Venturini",
+          "family": "Trindade"
+        },
+        {
+          "given": "Bárbara Schausteck",
+          "family": "De Almeida"
+        },
+        {
+          "given": "Wanderley",
+          "family": "Marchi Júnior"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "http://www.seer.ufrgs.br/index.php/Movimento/article/view/66829",
+      "pdf_urls": [
+        "https://www.seer.ufrgs.br/index.php/Movimento/article/download/66829/48683"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.66829",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-66188",
+      "doi": "10.22456/1982-8918.66188",
+      "title": "DILEMAS INSURGENTES NO ESPORTE: AS PRÁTICAS ESPORTIVAS DISSONANTES",
+      "year": 2016,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Wagner Xavier",
+          "family": "Camargo"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "http://seer.ufrgs.br/index.php/Movimento/article/view/66188",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/index.php/Movimento/article/download/66188/39803"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.66188",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-10675",
+      "doi": "10.22456/1982-8918.10675",
+      "title": "JOGANDO PELA HONRA: CORPO E MASCULINIDADE ATRAVÉS DO ESPORTE",
+      "year": 2010,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Eduardo Martinelli",
+          "family": "Leal"
+        }
+      ],
+      "venue": "Movimento (ESEFID/UFRGS)",
+      "source_url": "https://seer.ufrgs.br/Movimento/article/view/10675",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/Movimento/article/download/10675/8929",
+        "https://seer.ufrgs.br/Movimento/article/download/10675/27323",
+        "https://seer.ufrgs.br/Movimento/article/download/10675/28308"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.10675",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22456-1982-8918-118131",
+      "doi": "10.22456/1982-8918.118131",
+      "title": "MULHERES EM CARGOS DE LIDERANÇA NO ESPORTE: ROMPENDO O TETO DE VIDRO OU PERCORRENDO O LABIRINTO?",
+      "year": 2021,
+      "language": "pt",
+      "authors": [
+        {
+          "given": "Júlia",
+          "family": "Barreira"
+        }
+      ],
+      "venue": "Movimento",
+      "source_url": "https://seer.ufrgs.br/index.php/Movimento/article/view/118131",
+      "pdf_urls": [
+        "https://seer.ufrgs.br/index.php/Movimento/article/download/118131/65845"
+      ],
+      "license_urls": [
+        "http://creativecommons.org/licenses/by/4.0"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.22456/1982-8918.118131",
+      "selection_reason": "sociological theory, public policy, gender and inclusion",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2019-15",
+      "doi": "10.22325/fes/res.2019.15",
+      "title": "Activación e interiorización de valores empresariales a través del deporte: uso y abuso del deporte en la empresa y en la acción social",
+      "year": 2019,
+      "language": "es",
+      "authors": [
+        {
+          "given": "Antonio",
+          "family": "Santos Ortega"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74148/45071",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/74148/45071"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2019.15",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2019-09",
+      "doi": "10.22325/fes/res.2019.09",
+      "title": "El deporte como arma de distracción masiva",
+      "year": 2019,
+      "language": "es",
+      "authors": [
+        {
+          "given": "Jean-Marie",
+          "family": "Brohm"
+        },
+        {
+          "given": "Fabien",
+          "family": "Ollier"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74142/45157",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/74142/45157"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2019.09",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2021-11",
+      "doi": "10.22325/fes/res.2021.11",
+      "title": "El deporte cooperativo y los comunes contemporáneos",
+      "year": 2021,
+      "language": "es",
+      "authors": [
+        {
+          "given": "César",
+          "family": "Rendueles Menéndez de Llano"
+        },
+        {
+          "given": "Alfredo",
+          "family": "Del Río Casasola"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/78375",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/78375/63841"
+      ],
+      "license_urls": [
+        "http://creativecommons.org/licenses/by-nc-sa/4.0"
+      ],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2021.11",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2019-10",
+      "doi": "10.22325/fes/res.2019.10",
+      "title": "El diseño del espacio público urbano para la promoción de la práctica deportiva",
+      "year": 2019,
+      "language": "es",
+      "authors": [
+        {
+          "given": "Sacra",
+          "family": "Morejon"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74143/45069",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/74143/45069"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2019.10",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2019-11",
+      "doi": "10.22325/fes/res.2019.11",
+      "title": "¿Más espectacular o más peligroso? Cambios recientes en el equilibrio de tensiones en gimnasia artística",
+      "year": 2019,
+      "language": "es",
+      "authors": [
+        {
+          "given": "Raúl",
+          "family": "Sánchez García"
+        },
+        {
+          "given": "Jaime",
+          "family": "Martín López"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74144/45080",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/74144/45080"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2019.11",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    },
+    {
+      "id": "10-22325-fes-res-2019-12",
+      "doi": "10.22325/fes/res.2019.12",
+      "title": "La identificación con clubes de fútbol en España. Un análisis sociológico de su evolución de 1984 a 2014",
+      "year": 2019,
+      "language": "es",
+      "authors": [
+        {
+          "given": "Ramón",
+          "family": "Llopis Goig"
+        }
+      ],
+      "venue": "Revista Española de Sociología",
+      "source_url": "https://recyt.fecyt.es/index.php/res/article/view/74145/45081",
+      "pdf_urls": [
+        "https://recyt.fecyt.es/index.php/res/article/download/74145/45081"
+      ],
+      "license_urls": [],
+      "registry_url": "https://api.crossref.org/works/10.22325/fes/res.2019.12",
+      "selection_reason": "social change, public space, football identity and critical sociology",
+      "metadata_status": "registry_metadata_pending_pdf_check"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ from xml.etree.ElementTree import ParseError
 NS = {"t": "http://www.tei-c.org/ns/1.0"}
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 MAX_TEI_BYTES = 32 * 1024 * 1024
-PARSER_VERSION = "tei/1"
+PARSER_VERSION = "tei/2"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bibliography_runs (
@@ -140,6 +140,10 @@ def parse_tei(data, page_count):
     meta["authors"] = meta["authors"] or _authors(title_stmt)
     app = _find(header, "t:encodingDesc/t:appInfo/t:application")
     meta["producer"] = {"name": app.get("ident", ""), "version": app.get("version", "")} if app is not None else {}
+    corrections = _all(header, "t:revisionDesc/t:change[@type='academic-knowledge-metadata']")
+    if corrections:
+        from .metadata import correction_info
+        meta["correction"] = correction_info(_text(_find(corrections[-1], "t:note")))
     refs = []
     seen = set()
     body = _find(root, "t:text/t:body")
@@ -175,16 +179,22 @@ class Bibliography:
     def __init__(self, library):
         self.library = library
 
-    def ingest(self, document_id, data, source):
+    def ingest(self, document_id, data, source, *, expected_run_id=None):
         if source not in ("local_grobid", "supplied_tei"):
             raise ValueError("Invalid TEI provenance")
         document = self.library.get(document_id)
         if document is None:
             raise ValueError("Unknown document ID")
         meta, refs, mentions = parse_tei(data, document["page_count"])
+        if meta.get('correction', {}).get('document_id', document_id) != document_id:
+            raise ValueError("Correction provenance belongs to another PDF")
         digest = hashlib.sha256(data).hexdigest()
         with self.library.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            if expected_run_id is not None:
+                active = db.execute("SELECT run_id FROM bibliography_current WHERE document_id=?", (document_id,)).fetchone()
+                if active is None or active[0] != expected_run_id:
+                    raise ValueError("Bibliographic version changed; reload before applying corrections")
             key = (document_id, source, digest, PARSER_VERSION)
             row = db.execute("SELECT id FROM bibliography_runs WHERE document_id=? AND source=? AND tei_sha=? AND parser_version=?", key).fetchone()
             if row is None:
@@ -197,6 +207,19 @@ class Bibliography:
         return {"document_id": document_id, "run_id": run, "source": source,
                 "tei_sha": digest, "parser_version": PARSER_VERSION, "metadata": meta,
                 "references": len(refs), "citation_mentions": len(mentions)}
+
+    def correct_metadata(self, document_id, changes, *, expected_run_id, reviewer, note):
+        from .metadata import corrected_tei
+        if type(expected_run_id) is not int or expected_run_id < 1:
+            raise ValueError("Provide the expected active bibliographic run ID")
+        with self.library.connect() as db:
+            row = db.execute("""SELECT r.* FROM bibliography_current c
+                JOIN bibliography_runs r ON r.id=c.run_id WHERE c.document_id=?""", (document_id,)).fetchone()
+        if row is None or row["id"] != expected_run_id:
+            raise ValueError("Bibliographic version changed; reload before applying corrections")
+        data = corrected_tei(row["tei_xml"], changes, document_id=document_id,
+                             base_run=expected_run_id, reviewer=reviewer, note=note)
+        return self.ingest(document_id, data, "supplied_tei", expected_run_id=expected_run_id)
 
     def read(self, document_id, run_id=None):
         with self.library.connect() as db:
@@ -226,7 +249,8 @@ class Bibliography:
                 FROM bibliography_current c JOIN bibliography_runs r ON r.id=c.run_id
                 JOIN documents d ON d.id=c.document_id ORDER BY d.title, d.id""").fetchall()
         return [{"document_id": row["document_id"], "run_id": row["run_id"],
-                 "title": json.loads(row["metadata_json"]).get("title") or row["title"]} for row in rows]
+                 "title": meta.get("title") or row["title"], "metadata": meta}
+                for row in rows for meta in [json.loads(row["metadata_json"])]]
 
     def links(self):
         """Resolve against active extractions, not against filenames or PDF metadata guesses."""

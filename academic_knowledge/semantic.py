@@ -6,6 +6,7 @@ import importlib.metadata
 import json
 import math
 import os
+import re
 import struct
 from pathlib import Path
 
@@ -65,6 +66,37 @@ def passages(text, fits):
         start = end - min(200, (end-start)//4)
 
 
+def reference_ranges(rows):
+    """Conservative retrieval filter for explicit late bibliography headings.
+
+    Original text/indexes remain untouched. Appendices reopen the body range.
+    Headings must occupy a line; ordinary mentions of references do not count.
+    """
+    heading = re.compile(r'^\s*(?:(?:\d+[.)]?\s+)?(?:references|referencias(?: bibliogr[aá]ficas)?|refer[eê]ncias(?: bibliogr[aá]ficas)?|bibliograf[ií]a|bibliography)|(?:appendix|appendices|anexo|anexos|ap[eé]ndice|ap[eé]ndices)(?:\s+[A-Z0-9]+)?)\s*[:.]?\s*$',re.I|re.M)
+    appendix = re.compile(r'^(?:append|anex|ap[eé]nd)',re.I)
+    ranges, active = {}, {}
+    for row in rows:
+        document,page,text,total = row['document_id'],row['page_number'],row['text'],row['page_count']
+        in_references = active.get(document,False)
+        start = 0 if in_references else None
+        spans = []
+        for match in heading.finditer(text):
+            label = match.group().strip()
+            if appendix.match(label):
+                if start is not None:
+                    spans.append((start,match.start()))
+                start = None; in_references = False
+            elif page >= max(2,math.ceil(total/2)) and not in_references:
+                start = match.start(); in_references = True
+        if start is not None:
+            spans.append((start,len(text)))
+        spans = [(a,b) for a,b in spans if a < b]
+        active[document] = in_references
+        if spans:
+            ranges[(document,page)] = spans
+    return ranges
+
+
 class LocalE5:
     """Load a trusted, explicitly downloaded E5 directory; no model download here."""
 
@@ -117,10 +149,11 @@ class SemanticIndex:
             raise ValueError("Unsupported embedding dimension")
         self.format = f"<{self.dimension}f"
 
-    def coverage(self):
+    def coverage(self, document_ids=None):
+        scope, args = self.library.search_scope(document_ids, 'p.document_id')
         with self.library.connect() as db:
             total, indexed = db.execute("""SELECT count(*), count(s.page_id) FROM pages p
-                LEFT JOIN semantic_pages s ON s.page_id=p.id AND s.model_key=?""", (self.key,)).fetchone()
+                LEFT JOIN semantic_pages s ON s.page_id=p.id AND s.model_key=? WHERE 1=1 """ + scope, (self.key, *args)).fetchone()
         return {"model_key": self.key, "indexed_pages": indexed, "total_pages": total}
 
     def index(self, limit=None):
@@ -159,10 +192,10 @@ class SemanticIndex:
             except Exception as exc:
                 yield {"document_id": row["document_id"], "page_number": row["page_number"], "status": "error", "error": str(exc)}
 
-    def search(self, query, limit=20, hybrid=False):
+    def search(self, query, limit=20, hybrid=False, *, document_ids=None):
         if not query.strip() or not 1 <= limit <= 100:
             raise ValueError("Provide a query and a limit between 1 and 100")
-        coverage = self.coverage()
+        coverage = self.coverage(document_ids)
         if coverage["total_pages"] and not coverage["indexed_pages"]:
             raise ValueError("No index for this model; run index first or use textual search")
         encoded = list(self.encoder.encode([query], "query"))
@@ -170,11 +203,12 @@ class SemanticIndex:
             raise ValueError("Wrong number of query embeddings")
         q = _unit(encoded[0], self.dimension)
         best = {}
+        scope, args = self.library.search_scope(document_ids)
         with self.library.connect() as db:
             db.execute("BEGIN")
             for row in db.execute("""SELECT c.*, p.document_id, p.page_number, d.title
                 FROM semantic_chunks c JOIN pages p ON p.id=c.page_id
-                JOIN documents d ON d.id=p.document_id WHERE c.model_key=?""", (self.key,)):
+                JOIN documents d ON d.id=p.document_id WHERE c.model_key=? """ + scope, (self.key, *args)):
                 similarity = _dot(q, struct.unpack(self.format, row["vector"]))
                 key = (row["document_id"], row["page_number"])
                 if key not in best or (similarity, -row["start_char"]) > (best[key]["semantic_score"], -best[key]["start_char"]):
@@ -182,12 +216,14 @@ class SemanticIndex:
                                  "semantic_score": similarity, "start_char": row["start_char"], "end_char": row["end_char"]}
             count = 100 if hybrid else limit
             ranked = heapq.nsmallest(count, best.values(), key=lambda r: (-r["semantic_score"], r["document_id"], r["page_number"]))
+            titles = self.library.bibliographic_titles(db, (hit['document_id'] for hit in ranked))
             for hit in ranked:
+                hit['title'] = titles.get(hit['document_id'], hit['title'])
                 page = db.execute("SELECT text FROM pages WHERE document_id=? AND page_number=?", (hit["document_id"], hit["page_number"])).fetchone()[0]
                 hit["passage"] = page[hit["start_char"]:hit["end_char"]]
                 hit["pdf_path"] = str(self.library.pdf_path(hit["document_id"]))
         if hybrid:
-            lexical = self.library.search(query, 100)
+            lexical = self.library.search(query, 100, document_ids=document_ids)
             combined = {}
             for label, rows in (("semantic", ranked), ("lexical", lexical)):
                 for rank, hit in enumerate(rows, 1):
@@ -198,6 +234,80 @@ class SemanticIndex:
                     entry["rrf_score"] += 1 / (60 + rank)
             ranked = sorted(combined.values(), key=lambda r: (-r["rrf_score"], r["document_id"], r["page_number"]))[:limit]
         return {"mode": "hybrid" if hybrid else "semantic", "coverage": coverage, "results": ranked}
+
+    def passage_candidates(self, text, *, document_ids=None):
+        """Keep three exact passages per document, before cross-document diversity.
+
+        Long selections are encoded in bounded query segments, never silently
+        truncated. This is retrieval by similarity, not scientific entailment.
+        """
+        from .projects import digest
+        if not isinstance(text,str) or not text.strip() or len(text) > 4000:
+            raise ValueError('Selecciona un pasaje de hasta 4.000 caracteres para buscar conexiones.')
+        coverage = self.coverage(document_ids)
+        if not coverage['indexed_pages']:
+            return {'coverage':coverage,'query_segments':0,'results':[]}
+        spans = list(passages(text,lambda part:self.encoder.fits(part,'query')))
+        encoded = list(self.encoder.encode([text[a:b] for a,b in spans],'query'))
+        if len(encoded) != len(spans):
+            raise ValueError('El modelo no ha podido codificar la selección completa.')
+        vectors = [_unit(v,self.dimension) for v in encoded]
+        query = _unit([math.fsum(v[i] for v in vectors)/len(vectors) for i in range(self.dimension)],self.dimension)
+        scope, args = self.library.search_scope(document_ids)
+        heaps, metadata, hashes = {}, {}, {}
+        excluded_references = 0
+        with self.library.connect() as db:
+            db.execute('BEGIN')
+            reference_spans = reference_ranges(db.execute('''SELECT p.document_id,p.page_number,p.text,d.page_count
+                FROM pages p JOIN documents d ON d.id=p.document_id WHERE 1=1 ''' + scope +
+                ' ORDER BY p.document_id,p.page_number',args))
+            for row in db.execute('''SELECT c.*,p.document_id,p.page_number,p.text,d.title,d.author_text,r.metadata_json,r.id AS bibliography_run_id
+                FROM semantic_chunks c JOIN pages p ON p.id=c.page_id
+                JOIN documents d ON d.id=p.document_id
+                LEFT JOIN bibliography_current b ON b.document_id=d.id
+                LEFT JOIN bibliography_runs r ON r.id=b.run_id
+                WHERE c.model_key=? ''' + scope,(self.key,*args)):
+                try:
+                    vector = struct.unpack(self.format,row['vector'])
+                except struct.error as exc:
+                    raise ValueError('El índice no es compatible. Actualízalo en Configuración.') from exc
+                if not all(math.isfinite(v) for v in vector):
+                    raise ValueError('El índice contiene un vector no válido. Actualízalo en Configuración.')
+                document = row['document_id']
+                start, end = row['start_char'], row['end_char']
+                if not 0 <= start < end <= len(row['text']):
+                    raise ValueError('El índice contiene posiciones no válidas. Actualízalo en Configuración.')
+                reference_chars = sum(max(0,min(end,b)-max(start,a)) for a,b in reference_spans.get((document,row['page_number']),[]))
+                if reference_chars >= .8*(end-start):
+                    excluded_references += 1
+                    continue
+                score = _dot(query,vector)
+                heap = heaps.setdefault(document,[])
+                order = (score,-row['page_number'],-start)
+                if len(heap) >= 3 and order <= heap[0][:3]:
+                    continue
+                if document not in metadata:
+                    meta = json.loads(row['metadata_json'] or '{}')
+                    from .bibliography import normalize_doi
+                    doi = normalize_doi(meta.get('doi',''))
+                    metadata[document] = {'title':meta.get('title') or row['title'],
+                        'authors':'; '.join(a['name'] for a in meta.get('authors',[])) if meta else row['author_text'],
+                        'year':meta.get('year'),'publication_key':'doi:'+doi if doi else 'document:'+document,
+                        'bibliography_run_id':row['bibliography_run_id']}
+                if row['page_id'] not in hashes:
+                    hashes[row['page_id']] = digest(row['text'])
+                item = (*order,end,row['text'][start:end],hashes[row['page_id']])
+                if len(heap) < 3:
+                    heapq.heappush(heap,item)
+                else:
+                    heapq.heapreplace(heap,item)
+        results = []
+        for document,heap in heaps.items():
+            for score,page,start,end,quote,sha in heap:
+                results.append({'document_id':document,'page_number':-page,'start_char':-start,'end_char':end,
+                                'quote':quote,'page_sha':sha,'semantic_score':score,**metadata[document]})
+        results.sort(key=lambda hit:(-hit['semantic_score'],hit['document_id'],hit['page_number'],hit['start_char']))
+        return {'coverage':coverage,'query_segments':len(spans),'excluded_reference_chunks':excluded_references,'results':results}
 
     def related(self, document_id, limit=20):
         """Centroid similarity, not a citation or evidence of agreement."""
@@ -212,12 +322,13 @@ class SemanticIndex:
                 for i, v in enumerate(struct.unpack(self.format, row["vector"])):
                     item[1][i] += v
                 item[2] += 1
+            titles = self.library.bibliographic_titles(db, totals)
         if document_id not in totals:
             raise ValueError("No indexed passages for this document")
         source = _unit(totals[document_id][1], self.dimension)
         results = []
         for key, (title, vector, count) in totals.items():
             if key != document_id and math.hypot(*vector):
-                results.append({"document_id": key, "title": title, "semantic_score": _dot(source, _unit(vector, self.dimension)), "indexed_chunks": count})
+                results.append({"document_id": key, "title": titles.get(key, title), "semantic_score": _dot(source, _unit(vector, self.dimension)), "indexed_chunks": count})
         results.sort(key=lambda r: (-r["semantic_score"], r["document_id"]))
         return {"relation": "semantic_similarity_only", "coverage": self.coverage(), "results": results[:limit]}

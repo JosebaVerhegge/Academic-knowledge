@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 
-from .projects import clean, digest
+from .projects import clean, digest, Projects
 from .support import SCHEMA as SUPPORT_SCHEMA, current_supports
 
 KINDS = {"definition", "argument", "hypothesis", "result", "critique", "method"}
@@ -162,6 +162,8 @@ class Knowledge:
             (evidence,)).fetchone()
         if row is None:
             raise ValueError("Unknown source evidence")
+        if Projects._require(db, row['project_id'])['archived']:
+            raise ValueError('Restaura el proyecto para modificar sus afirmaciones.')
         if not source_current(row):
             raise ValueError("Source evidence is stale; capture a new fragment")
         return dict(row)
@@ -210,6 +212,8 @@ class Knowledge:
             if record['evidence_id']==evidence:
                 raise ValueError('Primary evidence is immutable')
             primary = self._require(db,'research_evidence',record['evidence_id'])
+            if Projects._require(db, primary['project_id'])['archived']:
+                raise ValueError('Restaura el proyecto para modificar sus afirmaciones.')
             source = self._require(db,'research_evidence',evidence)
             if source['project_id']!=primary['project_id']:
                 raise ValueError('Supplementary evidence must belong to the same project')
@@ -266,6 +270,8 @@ class Knowledge:
             if assertion not in rows:
                 raise ValueError("Unknown assertion")
             row = rows[assertion]
+            if Projects._require(db, row['project_id'])['archived']:
+                raise ValueError('Restaura el proyecto para modificar sus afirmaciones.')
             if decision=="accept":
                 if row["source_status"]!="exact_in_extracted_text":
                     raise ValueError("Cannot accept stale evidence")

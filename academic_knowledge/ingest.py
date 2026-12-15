@@ -31,17 +31,22 @@ def _write_original(target: Path, data: bytes, digest: str):
             temp.unlink(missing_ok=True)
 
 
-def import_pdf(library: Library, source: Path, *, source_name: str | None = None):
-    source = Path(source)
-    name = source.name if source_name is None else source_name
-    if not name or Path(name).name != name or '/' in name or '\\' in name or any(ord(c) < 32 for c in name) or not name.lower().endswith('.pdf'):
-        raise ValueError('Invalid original PDF filename')
+def read_pdf_bytes(source: Path):
     if source.suffix.lower() != ".pdf":
         raise ValueError("Only PDF files are supported")
     with source.open("rb") as handle:
         data = handle.read(MAX_BYTES + 1)
     if not data or len(data) > MAX_BYTES:
         raise ValueError("Empty PDF or exceeds the 64 MiB prototype limit")
+    return data
+
+
+def import_pdf(library: Library, source: Path, *, source_name: str | None = None):
+    source = Path(source)
+    name = source.name if source_name is None else source_name
+    if not name or Path(name).name != name or '/' in name or '\\' in name or any(ord(c) < 32 for c in name) or not name.lower().endswith('.pdf'):
+        raise ValueError('Invalid original PDF filename')
+    data = read_pdf_bytes(source)
     digest = hashlib.sha256(data).hexdigest()
     target = library.pdf_path(digest)
     existing = library.get(digest)
